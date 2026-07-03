@@ -1,4 +1,4 @@
-package com.example.ppkd_b6
+package com.zacth.hiprobsen
 
 import io.flutter.embedding.android.FlutterActivity
 

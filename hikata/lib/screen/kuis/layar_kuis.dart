@@ -12,11 +12,16 @@ class QuizScreen extends StatefulWidget {
   final String mode; // 'hiragana', 'katakana', 'mixed'
   final int? levelIndex;
   final bool isListening;
+
+  /// Jika diisi, quiz hanya akan menguji huruf-huruf yang sudah dipelajari user.
+  /// Dipakai oleh fitur Latihan Cepat.
+  final List<String>? learnedChars;
   const QuizScreen({
     super.key,
     this.mode = 'mixed',
     this.levelIndex,
     this.isListening = false,
+    this.learnedChars,
   });
 
   @override
@@ -41,7 +46,14 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
   @override
   void initState() {
     super.initState();
-    if (widget.levelIndex != null) {
+    if (widget.learnedChars != null) {
+      // Latihan Cepat: hanya dari huruf yang sudah dipelajari
+      _questions = QuizData.generateLearnedQuiz(
+        learnedCharsRaw: widget.learnedChars!,
+        count: 10,
+        isListening: widget.isListening,
+      );
+    } else if (widget.levelIndex != null) {
       _questions = QuizData.generateLevelQuiz(
         type: widget.mode,
         levelIndex: widget.levelIndex!,
@@ -332,25 +344,26 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
                             ),
                     ),
                   ),
-                  Positioned(
-                    top: 12,
-                    right: 12,
-                    child: IconButton(
-                      icon: const Icon(
-                        Icons.volume_up_rounded,
-                        color: AppColors.primaryGreen,
-                        size: 28,
+                  if (widget.isListening)
+                    Positioned(
+                      top: 12,
+                      right: 12,
+                      child: IconButton(
+                        icon: const Icon(
+                          Icons.volume_up_rounded,
+                          color: AppColors.primaryGreen,
+                          size: 28,
+                        ),
+                        onPressed: () {
+                          AudioService.playAudioWithFeedback(
+                            context,
+                            AudioService.getAudioPathForChar(
+                              _current.questionChar,
+                            ),
+                          );
+                        },
                       ),
-                      onPressed: () {
-                        AudioService.playAudioWithFeedback(
-                          context,
-                          AudioService.getAudioPathForChar(
-                            _current.questionChar,
-                          ),
-                        );
-                      },
                     ),
-                  ),
                 ],
               ),
             ),
@@ -441,12 +454,10 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
                           fontSize: 13,
                           fontWeight: FontWeight.w600,
                           color: _selectedOption == _current.correctIndex
-                              ? (isDark
-                                    ? const Color(0xFF81C784)
-                                    : const Color(0xFF1B5E20))
+                              ? (isDark ? Color(0xFF81C784) : Color(0xFF1B5E20))
                               : (isDark
-                                    ? const Color(0xFFEF5350)
-                                    : const Color(0xFFB71C1C)),
+                                    ? Color(0xFFEF5350)
+                                    : Color(0xFFB71C1C)),
                         ),
                       ),
                     ),

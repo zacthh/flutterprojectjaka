@@ -23,6 +23,9 @@ void main() async {
   LocaleSettings.setLocaleRaw(savedLang);
   AppLanguage.current = savedLang;
 
+  // Jadwalkan ulang pengingat "lama tidak membuka app" setiap kali app dibuka.
+  await NotificationService.scheduleInactivityReminder();
+
   runApp(
     MultiProvider(
       providers: [
@@ -44,17 +47,27 @@ class MyApp extends StatefulWidget {
   State<MyApp> createState() => _MyAppState();
 }
 
-class _MyAppState extends State<MyApp> {
+class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     ThemeService.themeModeNotifier.addListener(_onThemeChanged);
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     ThemeService.themeModeNotifier.removeListener(_onThemeChanged);
     super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // Setiap app kembali ke depan, geser lagi jadwal pengingat inaktivitas.
+    if (state == AppLifecycleState.resumed) {
+      NotificationService.scheduleInactivityReminder();
+    }
   }
 
   void _onThemeChanged() => setState(() {});

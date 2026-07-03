@@ -4,6 +4,7 @@
 
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/models/model_progres.dart';
@@ -318,6 +319,38 @@ class _LayarProgresState extends State<LayarProgres> {
                     onPilihWaktu: () => _selectTime(context),
                     formatWaktu: _formatTime,
                   ),
+                  // ─── TES NOTIF (hanya tampil saat debug) ───
+                  if (kDebugMode) ...[
+                    SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            await NotificationService.showTestNow();
+                            _showSnackbar('Notif instan dikirim');
+                          },
+                          icon: const Icon(
+                            Icons.notifications_active,
+                            size: 18,
+                          ),
+                          label: const Text('Tes Notif Sekarang'),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () async {
+                            await NotificationService.showTestScheduled();
+                            _showSnackbar(
+                              'Notif muncul 10 detik lagi — tutup app',
+                            );
+                          },
+                          icon: const Icon(Icons.timer_outlined, size: 18),
+                          label: const Text('Tes Terjadwal 10 dtk'),
+                        ),
+                      ],
+                    ),
+                  ],
+                  // ─── /TES NOTIF ───
                   SizedBox(height: 20),
                 ],
               ),

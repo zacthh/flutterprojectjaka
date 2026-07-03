@@ -1,49 +1,55 @@
 import 'package:dio/dio.dart';
-import 'package:flutter/foundation.dart';
+import 'package:intl/intl.dart';
+import 'package:geocoding/geocoding.dart';
+
+import '../exceptions/api_exception.dart';
+import 'local_storage_service.dart';
 
 class ApiService {
-  static String? token;
-  // Sesuaikan dengan Base URL API yang digunakan
-  final Dio _dio =
-      Dio(BaseOptions(baseUrl: 'https://appabsensi.mobileprojp.com/api'))
-        ..interceptors.add(
-          InterceptorsWrapper(
-            onRequest: (options, handler) {
-              if (token != null) {
-                options.headers['Authorization'] = 'Bearer $token';
-              }
-              options.headers['Accept'] = 'application/json';
-              return handler.next(options);
-            },
-          ),
-        );
+  static const String baseApiUrl = 'https://appabsensi.mobileprojp.com/api';
+  static const String baseWebUrl = 'https://appabsensi.mobileprojp.com';
 
-  Future<Response> login({
+  static String? token;
+
+  ApiService()
+    : _dio = Dio(
+        BaseOptions(
+          baseUrl: baseApiUrl,
+          connectTimeout: const Duration(seconds: 15),
+          receiveTimeout: const Duration(seconds: 15),
+          headers: const {'Accept': 'application/json'},
+        ),
+      ) {
+    _dio.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (options, handler) async {
+          token ??= await LocalStorageService.getToken();
+          if (token != null && token!.isNotEmpty) {
+            options.headers['Authorization'] = 'Bearer $token';
+          }
+          handler.next(options);
+        },
+      ),
+    );
+  }
+
+  final Dio _dio;
+
+  Future<Response<dynamic>> login({
     required String email,
     required String password,
   }) async {
     try {
-      final response = await _dio.post(
+      return await _dio.post(
         '/login',
-        data: {'email': email, 'password': password},
+        data: FormData.fromMap({'email': email, 'password': password}),
       );
-      return response;
     } on DioException catch (e) {
-      final data = e.response?.data;
-      String errorMessage = 'Terjadi kesalahan saat login: ${e.message}';
-      if (data is Map) {
-        if (data['message'] != null) {
-          errorMessage = data['message'].toString();
-        }
-      } else if (data is String && data.isNotEmpty) {
-        errorMessage = data;
-      }
-      throw errorMessage;
+      throw _handleError(e);
     }
   }
 
-  // ---------- REGISTER ----------
-  Future<Response> register({
+  Future<Response<dynamic>> register({
     required String name,
     required String email,
     required String password,
@@ -54,50 +60,26 @@ class ApiService {
     String? profilePhoto,
   }) async {
     try {
-      final response = await _dio.post(
+      return await _dio.post(
         '/register',
-        data: {
+        data: FormData.fromMap({
           'name': name,
           'email': email,
           'password': password,
           'password_confirmation': passwordConfirmation,
           'jenis_kelamin': jenisKelamin,
-          'batch_id': int.tryParse(batchId) ?? 0,
-          'training_id': int.tryParse(trainingId) ?? 0,
-          'profile_photo': profilePhoto ?? '',
-        },
+          'batch_id': int.tryParse(batchId),
+          'training_id': int.tryParse(trainingId),
+          if (profilePhoto != null && profilePhoto.isNotEmpty)
+            'profile_photo': profilePhoto,
+        }),
       );
-      return response;
     } on DioException catch (e) {
-      final data = e.response?.data;
-
-      // Debug: lihat bentuk asli error dari server di Debug Console
-      debugPrint('REGISTER ERROR STATUS: ${e.response?.statusCode}');
-      debugPrint('REGISTER ERROR DATA: $data');
-
-      String errorMessage = 'Terjadi kesalahan saat register: ${e.message}';
-
-      if (data is Map) {
-        if (data['message'] != null) {
-          errorMessage = data['message'].toString();
-        } else if (data['errors'] != null && data['errors'] is Map) {
-          // Laravel biasanya balas validasi error per-field begini:
-          // "errors": { "training_id": ["The training id must be an integer."] }
-          final errors = data['errors'] as Map;
-          errorMessage = errors.values
-              .expand((list) => (list as List).map((e) => e.toString()))
-              .join('\n');
-        }
-      } else if (data is String && data.isNotEmpty) {
-        errorMessage = data;
-      }
-
-      throw errorMessage;
+      throw _handleError(e);
     }
   }
 
-  // ---------- PROFILE ----------
-  Future<Response> getProfile() async {
+  Future<Response<dynamic>> getProfile() async {
     try {
       return await _dio.get('/profile');
     } on DioException catch (e) {
@@ -105,15 +87,32 @@ class ApiService {
     }
   }
 
-  Future<Response> updateProfile({required String name}) async {
+  Future<Response<dynamic>> updateProfile({
+    required String name,
+    required String email,
+  }) async {
+    // Berdasarkan Postman collection, endpoint edit profile adalah PUT /profile
+    // (bukan /edit-profile yang belum ada di server)
+    final payload = {'name': name, 'email': email};
     try {
-      return await _dio.put('/profile', data: {'name': name});
+      return await _dio.put('/profile', data: payload);
     } on DioException catch (e) {
+      // Coba /edit-profile sebagai fallback jika /profile tidak support
+      if (e.response?.statusCode == 404 || e.response?.statusCode == 405) {
+        try {
+          return await _dio.put('/edit-profile', data: payload);
+        } on DioException catch (e2) {
+          throw _handleError(e2);
+        }
+      }
       throw _handleError(e);
     }
   }
 
-  Future<Response> updateProfilePhoto({required String base64Image}) async {
+  Future<Response<dynamic>> updateProfilePhoto({
+    required String base64Image,
+  }) async {
+    // Gunakan JSON body karena Laravel tidak bisa baca multipart PUT.
     try {
       return await _dio.put(
         '/profile/photo',
@@ -124,8 +123,37 @@ class ApiService {
     }
   }
 
-  // ---------- TRAININGS ----------
-  Future<Response> getTrainings() async {
+  Future<Response<dynamic>> forgotPassword(String email) async {
+    try {
+      return await _dio.post(
+        '/forgot-password',
+        data: {'email': email},
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<Response<dynamic>> resetPassword({
+    required String email,
+    required String otp,
+    required String newPassword,
+  }) async {
+    try {
+      return await _dio.post(
+        '/reset-password',
+        data: {
+          'email': email,
+          'otp': otp,
+          'password': newPassword,
+        },
+      );
+    } on DioException catch (e) {
+      throw _handleError(e);
+    }
+  }
+
+  Future<Response<dynamic>> getTrainings() async {
     try {
       return await _dio.get('/trainings');
     } on DioException catch (e) {
@@ -133,7 +161,7 @@ class ApiService {
     }
   }
 
-  Future<Response> getTrainingById(int id) async {
+  Future<Response<dynamic>> getTrainingById(int id) async {
     try {
       return await _dio.get('/trainings/$id');
     } on DioException catch (e) {
@@ -141,8 +169,7 @@ class ApiService {
     }
   }
 
-  // ---------- BATCHES ----------
-  Future<Response> getBatches() async {
+  Future<Response<dynamic>> getBatches() async {
     try {
       return await _dio.get('/batches');
     } on DioException catch (e) {
@@ -150,8 +177,7 @@ class ApiService {
     }
   }
 
-  // ---------- USERS ----------
-  Future<Response> getAllUsers() async {
+  Future<Response<dynamic>> getAllUsers() async {
     try {
       return await _dio.get('/users');
     } on DioException catch (e) {
@@ -159,11 +185,199 @@ class ApiService {
     }
   }
 
-  String _handleError(DioException e) {
-    final data = e.response?.data;
-    if (data is Map && data['message'] != null) {
-      return data['message'].toString();
+  Future<Response<dynamic>> checkIn({
+    required double latitude,
+    required double longitude,
+  }) async {
+    final payload = await _buildAttendancePayload(latitude, longitude, isCheckIn: true);
+    // Coba kirim sebagai JSON dulu, fallback ke FormData
+    try {
+      return await _dio.post('/absen/check-in', data: payload);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw ApiException('Endpoint absen masuk belum tersedia di server API.', statusCode: 404);
+      }
+      if (e.response?.statusCode == 422 || e.response?.statusCode == 415) {
+        // Fallback: coba dengan FormData
+        try {
+          return await _dio.post(
+            '/absen/check-in',
+            data: FormData.fromMap(payload),
+          );
+        } on DioException catch (e2) {
+          throw _handleError(e2);
+        }
+      }
+      throw _handleError(e);
     }
-    return 'Terjadi kesalahan: ${e.message}';
+  }
+
+  Future<Response<dynamic>> checkOut({
+    required double latitude,
+    required double longitude,
+  }) async {
+    final payload = await _buildAttendancePayload(latitude, longitude, isCheckIn: false);
+    // Coba kirim sebagai JSON dulu, fallback ke FormData
+    try {
+      return await _dio.post('/absen/check-out', data: payload);
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw ApiException('Endpoint absen pulang belum tersedia di server API.', statusCode: 404);
+      }
+      if (e.response?.statusCode == 422 || e.response?.statusCode == 415) {
+        // Fallback: coba dengan FormData
+        try {
+          return await _dio.post(
+            '/absen/check-out',
+            data: FormData.fromMap(payload),
+          );
+        } on DioException catch (e2) {
+          throw _handleError(e2);
+        }
+      }
+      throw _handleError(e);
+    }
+  }
+
+  Future<Response<dynamic>> getAttendanceHistory() async {
+    try {
+      return await _dio.get('/absen/history');
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw ApiException('Endpoint riwayat absensi belum tersedia di server API.', statusCode: 404);
+      }
+      throw _handleError(e);
+    }
+  }
+
+  Future<Response<dynamic>> deleteAttendance(int id) async {
+    try {
+      return await _dio.delete('/absen/$id');
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw ApiException('Endpoint hapus absen belum tersedia di server API.', statusCode: 404);
+      }
+      throw _handleError(e);
+    }
+  }
+
+  Future<Response<dynamic>> submitLeave({
+    required String date,
+    required String reason,
+    String? endDate,
+  }) async {
+    try {
+      final payload = {
+        'date': date,
+        'alasan_izin': reason,
+      };
+      if (endDate != null) {
+        payload['date_to'] = endDate;
+      }
+      return await _dio.post(
+        '/izin',
+        data: payload,
+      );
+    } on DioException catch (e) {
+      if (e.response?.statusCode == 404) {
+        throw ApiException('Endpoint pengajuan izin belum tersedia di server API.', statusCode: 404);
+      }
+      throw _handleError(e);
+    }
+  }
+
+  Future<Map<String, dynamic>> _buildAttendancePayload(
+      double latitude, double longitude,
+      {required bool isCheckIn}) async {
+    final now = DateTime.now();
+    String address = "Lokasi dari GPS";
+    try {
+      final placemarks = await placemarkFromCoordinates(latitude, longitude);
+      if (placemarks.isNotEmpty) {
+        final place = placemarks.first;
+        final parts = [place.street, place.subLocality, place.locality]
+            .where((e) => e != null && e.isNotEmpty)
+            .toList();
+        if (parts.isNotEmpty) {
+          address = parts.join(', ');
+        }
+      }
+    } catch (_) {}
+
+    if (isCheckIn) {
+      return {
+        'attendance_date': DateFormat('yyyy-MM-dd').format(now),
+        'check_in': DateFormat('HH:mm').format(now),
+        'check_in_lat': latitude,
+        'check_in_lng': longitude,
+        'check_in_address': address,
+        'status': 'masuk',
+      };
+    } else {
+      return {
+        'attendance_date': DateFormat('yyyy-MM-dd').format(now),
+        'check_out': DateFormat('HH:mm').format(now),
+        'check_out_lat': latitude,
+        'check_out_lng': longitude,
+        'check_out_address': address,
+      };
+    }
+  }
+
+  ApiException _handleError(DioException e) {
+    final data = e.response?.data;
+    final statusCode = e.response?.statusCode;
+
+    // Handle response berformat Map (JSON object)
+    if (data is Map) {
+      // Ambil errors validasi dulu (lebih spesifik)
+      final errors = data['errors'];
+      if (errors is Map && errors.isNotEmpty) {
+        final messages = <String>[];
+        for (final value in errors.values) {
+          if (value is List) {
+            messages.addAll(value.map((item) => item.toString()));
+          } else if (value != null) {
+            messages.add(value.toString());
+          }
+        }
+        if (messages.isNotEmpty) return ApiException(messages.join('\n'), statusCode: statusCode);
+      }
+
+      // Ambil pesan generik dari API
+      final message = data['message'];
+      if (message != null && message.toString().isNotEmpty) {
+        return ApiException(message.toString(), statusCode: statusCode);
+      }
+    }
+
+    if (data is String && data.isNotEmpty) return ApiException(data, statusCode: statusCode);
+
+    // Pesan fallback berdasarkan status code
+    final code = statusCode;
+    switch (code) {
+      case 401:
+        return ApiException('Sesi habis, silakan login kembali.', statusCode: code);
+      case 403:
+        return ApiException('Akses ditolak.', statusCode: code);
+      case 404:
+        return ApiException('Data tidak ditemukan (404).', statusCode: code);
+      case 422:
+        return ApiException('Data yang dikirim tidak valid (422).', statusCode: code);
+      case 500:
+        return ApiException('Terjadi kesalahan pada server (500). Coba lagi.', statusCode: code);
+      default:
+        if (code != null) return ApiException('Request gagal ($code). Coba lagi.', statusCode: code);
+    }
+
+    if (e.type == DioExceptionType.connectionTimeout ||
+        e.type == DioExceptionType.receiveTimeout) {
+      return ApiException('Koneksi timeout. Periksa jaringan internet Anda.');
+    }
+    if (e.type == DioExceptionType.connectionError) {
+      return ApiException('Tidak dapat terhubung ke server. Periksa jaringan internet Anda.');
+    }
+
+    return ApiException('Terjadi kesalahan: ${e.message}');
   }
 }

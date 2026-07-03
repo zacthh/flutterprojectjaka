@@ -137,7 +137,8 @@ class _DasborBelajarState extends State<DasborBelajar> {
           badgeText: 'ア',
           progressPercent: _katakanaProgress,
           accentColor: AppColors.primaryGreen,
-          isLocked: false,
+          isLocked: _hiraganaProgress < 1.0,
+          lockedMessage: context.t.quiz.unlockKatakana,
           onTap: () {
             Navigator.push(
               context,
@@ -175,6 +176,7 @@ class _DasborBelajarState extends State<DasborBelajar> {
     required double progressPercent,
     required Color accentColor,
     required bool isLocked,
+    String? lockedMessage,
     required VoidCallback onTap,
   }) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -184,7 +186,9 @@ class _DasborBelajarState extends State<DasborBelajar> {
       onTap: isLocked ? () {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: const Text('Fitur ini akan segera hadir!'),
+            content: Text(
+              lockedMessage ?? 'Fitur ini akan segera hadir!',
+            ),
             backgroundColor: Colors.grey.shade800,
             duration: const Duration(seconds: 2),
           ),

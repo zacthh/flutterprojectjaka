@@ -1,15 +1,19 @@
-import 'dart:convert';
-
 import 'package:flutter/material.dart';
-import 'package:image_picker/image_picker.dart';
+import 'package:shimmer/shimmer.dart';
 
 import '../models/batch_model.dart';
 import '../models/training_model.dart';
+import '../services/api_response_parser.dart';
 import '../services/api_services.dart';
+import '../services/app_strings.dart';
+import '../services/local_storage_service.dart';
+import '../theme/app_theme.dart';
+import 'home_screen.dart';
 import 'login_screen.dart';
 
 class RegisterScreen extends StatefulWidget {
-  const RegisterScreen({super.key});
+  final String languageCode;
+  const RegisterScreen({super.key, this.languageCode = 'id'});
 
   @override
   State<RegisterScreen> createState() => _RegisterScreenState();
@@ -21,72 +25,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
   final _nameController = TextEditingController();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final _confirmPasswordController = TextEditingController();
 
-  String _jenisKelamin = 'L'; // L = Laki-laki, P = Perempuan
+  String? _jenisKelamin;
   bool _isLoading = false;
-  String? _base64ProfilePhoto;
-
+  bool _obscurePassword = true;
   // Dropdown state
   List<BatchModel> _batches = [];
   List<TrainingModel> _trainings = [];
   int? _selectedBatchId;
   int? _selectedTrainingId;
   bool _loadingDropdowns = true;
-
-  Future<void> _showImageSourceDialog() async {
-    showModalBottomSheet(
-      context: context,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-      ),
-      builder: (context) {
-        return SafeArea(
-          child: Wrap(
-            children: [
-              ListTile(
-                leading: Icon(Icons.photo_library),
-                title: Text('Ambil dari Galeri'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _pickImage(ImageSource.gallery);
-                },
-              ),
-              ListTile(
-                leading: Icon(Icons.camera_alt),
-                title: Text('Ambil dari Kamera'),
-                onTap: () {
-                  Navigator.pop(context);
-                  _pickImage(ImageSource.camera);
-                },
-              ),
-            ],
-          ),
-        );
-      },
-    );
-  }
-
-  Future<void> _pickImage(ImageSource source) async {
-    try {
-      final ImagePicker picker = ImagePicker();
-      final XFile? image = await picker.pickImage(
-        source: source,
-        imageQuality: 50,
-      );
-      if (image != null) {
-        final bytes = await image.readAsBytes();
-        setState(() {
-          _base64ProfilePhoto = 'data:image/jpeg;base64,${base64Encode(bytes)}';
-        });
-      }
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(
-        context,
-      ).showSnackBar(SnackBar(content: Text('Gagal membuka media: $e')));
-    }
-  }
 
   final ApiService _apiService = ApiService();
 
@@ -102,16 +50,20 @@ class _RegisterScreenState extends State<RegisterScreen> {
       final trainingRes = await _apiService.getTrainings();
       if (!mounted) return;
       setState(() {
-        _batches = (batchRes.data['data'] as List)
-            .map((j) => BatchModel.fromJson(j))
-            .toList();
-        _trainings = (trainingRes.data['data'] as List)
-            .map((j) => TrainingModel.fromJson(j))
-            .toList();
+        _batches = ApiResponseParser.dataList(
+          batchRes.data,
+        ).map((j) => BatchModel.fromJson(j)).toList();
+        _trainings = ApiResponseParser.dataList(
+          trainingRes.data,
+        ).map((j) => TrainingModel.fromJson(j)).toList();
         _loadingDropdowns = false;
       });
-    } catch (_) {
+    } catch (e) {
       if (mounted) setState(() => _loadingDropdowns = false);
+      if (!mounted) return;
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text(e.toString())));
     }
   }
 
@@ -121,29 +73,46 @@ class _RegisterScreenState extends State<RegisterScreen> {
     setState(() => _isLoading = true);
 
     try {
-      await _apiService.register(
+      final response = await _apiService.register(
         name: _nameController.text.trim(),
         email: _emailController.text.trim(),
         password: _passwordController.text,
-        passwordConfirmation: _confirmPasswordController.text,
-        jenisKelamin: _jenisKelamin,
-        batchId: _selectedBatchId.toString(),
-        trainingId: _selectedTrainingId.toString(),
-        profilePhoto: _base64ProfilePhoto,
+        passwordConfirmation: _passwordController.text,
+        jenisKelamin: _jenisKelamin ?? '',
+        batchId: (_selectedBatchId ?? 0).toString(),
+        trainingId: (_selectedTrainingId ?? 0).toString(),
       );
 
       if (!mounted) return;
+      final token = ApiResponseParser.token(response.data);
+
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text('Registrasi berhasil! Silakan login.'),
+          content: Text(
+            token == null
+                ? AppStrings.get('register_success_login', widget.languageCode)
+                : AppStrings.get('register_success', widget.languageCode),
+          ),
           backgroundColor: Colors.green,
         ),
       );
 
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => LoginScreen()),
-      );
+      if (token != null && token.isNotEmpty) {
+        ApiService.token = token;
+        await LocalStorageService.saveToken(token);
+        if (!mounted) return;
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const HomeScreen()),
+        );
+      } else {
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(
+            builder: (_) => LoginScreen(languageCode: widget.languageCode),
+          ),
+        );
+      }
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
@@ -162,321 +131,397 @@ class _RegisterScreenState extends State<RegisterScreen> {
     _nameController.dispose();
     _emailController.dispose();
     _passwordController.dispose();
-    _confirmPasswordController.dispose();
     super.dispose();
   }
 
-  InputDecoration _inputDecoration(String label, IconData icon) {
-    return InputDecoration(
-      labelText: label,
-      labelStyle: TextStyle(color: Colors.grey.shade700),
-      prefixIcon: Icon(icon, color: Colors.blue.shade600),
-      filled: true,
-      fillColor: Colors.grey.shade100,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.blue.shade400, width: 2),
-      ),
-      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-    );
-  }
+  // _inputDecoration removed
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final txtColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final subColor = isDark ? Colors.white70 : const Color(0xFF475569);
+    final lang = widget.languageCode;
+
+    final bgColors = isDark
+        ? const [Color(0xFF1E3A8A), Color(0xFF020617)]
+        : const [Color(0xFFEFF6FF), Color(0xFFBFDBFE)];
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1E3C72), // Deep Blue
-              Color(0xFF2A5298), // Lighter Blue
-            ],
+          gradient: RadialGradient(
+            center: Alignment.topLeft,
+            radius: 1.5,
+            colors: bgColors,
           ),
         ),
         child: Center(
           child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-            child: Card(
-              elevation: 12,
-              shadowColor: Colors.black38,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(32),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Text(
-                        'Daftar Akun',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.blue.shade900,
-                          letterSpacing: 0.5,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+            child: GlassCard(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Text(
+                      AppStrings.get('register_title', lang),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: txtColor,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      AppStrings.get('register_sub', lang),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 14, color: subColor),
+                    ),
+                    const SizedBox(height: 32),
+                    TextFormField(
+                      controller: _nameController,
+                      style: TextStyle(color: txtColor),
+                      decoration: GlassInput.decoration(
+                        AppStrings.get('fullname', lang),
+                        context: context,
+                        prefixIcon: Icon(Icons.person, color: subColor),
+                      ),
+                      validator: (value) => (value == null || value.isEmpty)
+                          ? AppStrings.get('name_required', lang)
+                          : null,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _emailController,
+                      style: TextStyle(color: txtColor),
+                      decoration: GlassInput.decoration(
+                        AppStrings.get('email', lang),
+                        context: context,
+                        prefixIcon: Icon(Icons.email, color: subColor),
+                      ),
+                      keyboardType: TextInputType.emailAddress,
+                      validator: (value) {
+                        if (value == null || value.isEmpty) {
+                          return AppStrings.get('email_required', lang);
+                        }
+                        if (!value.contains('@')) {
+                          return (lang == 'id'
+                              ? 'Format email tidak valid'
+                              : 'Invalid email format');
+                        }
+                        return null;
+                      },
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _passwordController,
+                      style: TextStyle(color: txtColor),
+                      decoration: GlassInput.decoration(
+                        AppStrings.get('password', lang),
+                        context: context,
+                        prefixIcon: Icon(Icons.lock, color: subColor),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword
+                                ? Icons.visibility_off
+                                : Icons.visibility,
+                            color: subColor,
+                          ),
+                          onPressed: () {
+                            setState(
+                              () => _obscurePassword = !_obscurePassword,
+                            );
+                          },
                         ),
                       ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Daftarkan diri anda untuk bergabung bersama kami!',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade600,
-                        ),
+                      obscureText: _obscurePassword,
+                      validator: (value) => (value == null || value.length < 6)
+                          ? AppStrings.get('new_password_min', lang)
+                          : null,
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<String>(
+                      initialValue: _jenisKelamin,
+                      hint: Text(
+                        '${AppStrings.get('select_placeholder', lang)} jenis kelamin',
+                        style: TextStyle(color: subColor),
                       ),
-                      SizedBox(height: 32),
-                      Center(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(60),
-                          onTap: _showImageSourceDialog,
-                          child: Stack(
-                            children: [
-                              Container(
-                                padding: EdgeInsets.all(4),
-                                decoration: BoxDecoration(
-                                  shape: BoxShape.circle,
-                                  border: Border.all(
-                                    color: Colors.blue.shade200,
-                                    width: 2,
-                                  ),
-                                ),
-                                child: CircleAvatar(
-                                  radius: 50,
-                                  backgroundColor: Colors.grey.shade100,
-                                  backgroundImage: _base64ProfilePhoto != null
-                                      ? MemoryImage(
-                                          base64Decode(
-                                            _base64ProfilePhoto!
-                                                .split(',')
-                                                .last,
-                                          ),
-                                        )
-                                      : null,
-                                  child: _base64ProfilePhoto == null
-                                      ? Icon(
-                                          Icons.person,
-                                          size: 50,
-                                          color: Colors.grey.shade400,
-                                        )
-                                      : null,
-                                ),
+                      validator: (value) => (value == null || value.isEmpty)
+                          ? AppStrings.get('gender_required', lang)
+                          : null,
+                      dropdownColor: isDark
+                          ? AppTheme.primaryDark.withValues(alpha: 0.9)
+                          : Colors.white,
+                      style: TextStyle(color: txtColor),
+                      iconEnabledColor: txtColor,
+                      decoration: GlassInput.decoration(
+                        AppStrings.get('gender', lang),
+                        context: context,
+                        prefixIcon: Icon(Icons.people, color: subColor),
+                      ),
+                      items: [
+                        DropdownMenuItem(
+                          value: 'L',
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.1)
+                                  : Colors.black.withValues(alpha: 0.04),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.2)
+                                    : Colors.black.withValues(alpha: 0.08),
                               ),
-                              Positioned(
-                                bottom: 4,
-                                right: 4,
-                                child: Container(
-                                  padding: EdgeInsets.all(8),
-                                  decoration: BoxDecoration(
-                                    color: Colors.blue.shade600,
-                                    shape: BoxShape.circle,
-                                    boxShadow: [
-                                      BoxShadow(
-                                        color: Colors.black26,
-                                        blurRadius: 4,
-                                        offset: Offset(0, 2),
-                                      ),
-                                    ],
-                                  ),
-                                  child: Icon(
-                                    Icons.camera_alt,
-                                    color: Colors.white,
-                                    size: 18,
-                                  ),
-                                ),
+                            ),
+                            child: Text(
+                              AppStrings.get('male', lang),
+                              style: TextStyle(color: txtColor),
+                            ),
+                          ),
+                        ),
+                        DropdownMenuItem(
+                          value: 'P',
+                          child: Container(
+                            width: double.infinity,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 12,
+                              vertical: 8,
+                            ),
+                            decoration: BoxDecoration(
+                              color: isDark
+                                  ? Colors.white.withValues(alpha: 0.1)
+                                  : Colors.black.withValues(alpha: 0.04),
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: isDark
+                                    ? Colors.white.withValues(alpha: 0.2)
+                                    : Colors.black.withValues(alpha: 0.08),
                               ),
-                            ],
+                            ),
+                            child: Text(
+                              AppStrings.get('female', lang),
+                              style: TextStyle(color: txtColor),
+                            ),
                           ),
-                        ),
-                      ),
-                      SizedBox(height: 32),
-                      TextFormField(
-                        controller: _nameController,
-                        decoration: _inputDecoration(
-                          'Nama Lengkap',
-                          Icons.person,
-                        ),
-                        validator: (value) => (value == null || value.isEmpty)
-                            ? 'Nama wajib diisi'
-                            : null,
-                      ),
-                      SizedBox(height: 16),
-                      TextFormField(
-                        controller: _emailController,
-                        decoration: _inputDecoration('Email', Icons.email),
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Email wajib diisi';
-                          }
-                          if (!value.contains('@')) {
-                            return 'Format email tidak valid';
-                          }
-                          return null;
-                        },
-                      ),
-                      SizedBox(height: 16),
-                      TextFormField(
-                        controller: _passwordController,
-                        decoration: _inputDecoration('Password', Icons.lock),
-                        obscureText: true,
-                        validator: (value) =>
-                            (value == null || value.length < 6)
-                            ? 'Password minimal 6 karakter'
-                            : null,
-                      ),
-                      SizedBox(height: 16),
-                      TextFormField(
-                        controller: _confirmPasswordController,
-                        decoration: _inputDecoration(
-                          'Konfirmasi Password',
-                          Icons.lock_outline,
-                        ),
-                        obscureText: true,
-                        validator: (value) {
-                          if (value == null || value.isEmpty) {
-                            return 'Konfirmasi password wajib diisi';
-                          }
-                          if (value != _passwordController.text) {
-                            return 'Password tidak cocok';
-                          }
-                          return null;
-                        },
-                      ),
-                      SizedBox(height: 16),
-                      DropdownButtonFormField<String>(
-                        initialValue: _jenisKelamin,
-                        decoration: _inputDecoration(
-                          'Jenis Kelamin',
-                          Icons.people,
-                        ),
-                        items: [
-                          DropdownMenuItem(
-                            value: 'L',
-                            child: Text('Laki-laki'),
-                          ),
-                          DropdownMenuItem(
-                            value: 'P',
-                            child: Text('Perempuan'),
-                          ),
-                        ],
-                        onChanged: (value) =>
-                            setState(() => _jenisKelamin = value!),
-                      ),
-                      SizedBox(height: 16),
-                      if (_loadingDropdowns)
-                        Center(child: CircularProgressIndicator())
-                      else ...[
-                        DropdownButtonFormField<int>(
-                          isExpanded: true,
-                          initialValue: _selectedBatchId,
-                          decoration: _inputDecoration(
-                            'Batch / Angkatan',
-                            Icons.group,
-                          ),
-                          items: _batches
-                              .map(
-                                (b) => DropdownMenuItem(
-                                  value: b.id,
-                                  child: Text(b.name),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (v) =>
-                              setState(() => _selectedBatchId = v),
-                          validator: (v) => v == null ? 'Pilih batch' : null,
-                        ),
-                        SizedBox(height: 16),
-                        DropdownButtonFormField<int>(
-                          isExpanded: true,
-                          initialValue: _selectedTrainingId,
-                          decoration: _inputDecoration(
-                            'Pelatihan',
-                            Icons.school,
-                          ),
-                          items: _trainings
-                              .map(
-                                (t) => DropdownMenuItem(
-                                  value: t.id,
-                                  child: Text(t.title),
-                                ),
-                              )
-                              .toList(),
-                          onChanged: (v) =>
-                              setState(() => _selectedTrainingId = v),
-                          validator: (v) =>
-                              v == null ? 'Pilih pelatihan' : null,
                         ),
                       ],
-                      SizedBox(height: 40),
-                      Container(
-                        height: 55,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF1E3C72), Color(0xFF2A5298)],
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 8,
-                              offset: Offset(0, 4),
-                            ),
-                          ],
+                      selectedItemBuilder: (BuildContext context) {
+                        return [
+                          Text(AppStrings.get('male', lang), style: TextStyle(color: txtColor)),
+                          Text(AppStrings.get('female', lang), style: TextStyle(color: txtColor)),
+                        ];
+                      },
+                      onChanged: (value) =>
+                          setState(() => _jenisKelamin = value!),
+                    ),
+                    const SizedBox(height: 16),
+                    if (_loadingDropdowns) ...[
+                      DropdownButtonFormField<String>(
+                        items: const [],
+                        onChanged: null,
+                        decoration: GlassInput.decoration(
+                          AppStrings.get('batch', lang),
+                          context: context,
+                          prefixIcon: Icon(Icons.group, color: subColor),
                         ),
-                        child: ElevatedButton(
-                          onPressed: _isLoading ? null : _handleRegister,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                        hint: Shimmer.fromColors(
+                          baseColor: subColor.withValues(alpha: 0.3),
+                          highlightColor: subColor.withValues(alpha: 0.1),
+                          child: Container(
+                            height: 16,
+                            width: 120,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(4),
                             ),
                           ),
-                          child: _isLoading
-                              ? CircularProgressIndicator(color: Colors.white)
-                              : Text(
-                                  'DAFTAR SEKARANG',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                    letterSpacing: 1.2,
+                        ),
+                      ),
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<String>(
+                        items: const [],
+                        onChanged: null,
+                        decoration: GlassInput.decoration(
+                          AppStrings.get('training', lang),
+                          context: context,
+                          prefixIcon: Icon(Icons.school, color: subColor),
+                        ),
+                        hint: Shimmer.fromColors(
+                          baseColor: subColor.withValues(alpha: 0.3),
+                          highlightColor: subColor.withValues(alpha: 0.1),
+                          child: Container(
+                            height: 16,
+                            width: 160,
+                            decoration: BoxDecoration(
+                              color: Colors.white,
+                              borderRadius: BorderRadius.circular(4),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ] else ...[
+                      DropdownButtonFormField<int>(
+                        isExpanded: true,
+                        initialValue: _selectedBatchId,
+                        dropdownColor: isDark
+                            ? AppTheme.primaryDark.withValues(alpha: 0.9)
+                            : Colors.white,
+                        style: TextStyle(color: txtColor),
+                        iconEnabledColor: txtColor,
+                        decoration: GlassInput.decoration(
+                          AppStrings.get('batch', lang),
+                          context: context,
+                          prefixIcon: Icon(Icons.group, color: subColor),
+                        ),
+                        items: _batches
+                            .map(
+                              (b) => DropdownMenuItem(
+                                value: b.id,
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? Colors.white.withValues(alpha: 0.1)
+                                        : Colors.black.withValues(alpha: 0.04),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: isDark
+                                          ? Colors.white.withValues(alpha: 0.2)
+                                          : Colors.black.withValues(
+                                              alpha: 0.08,
+                                            ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    b.name,
+                                    style: TextStyle(color: txtColor),
                                   ),
                                 ),
-                        ),
-                      ),
-                      SizedBox(height: 24),
-                      TextButton(
-                        onPressed: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(builder: (_) => LoginScreen()),
-                          );
+                              ),
+                            )
+                            .toList(),
+                        selectedItemBuilder: (BuildContext context) {
+                          return _batches.map<Widget>((b) {
+                            return Text(
+                              b.name,
+                              style: TextStyle(color: txtColor),
+                            );
+                          }).toList();
                         },
-                        style: TextButton.styleFrom(
-                          foregroundColor: Colors.blue.shade700,
+                        onChanged: (v) => setState(() => _selectedBatchId = v),
+                        validator: (v) => v == null
+                            ? AppStrings.get('batch_required', lang)
+                            : null,
+                      ),
+                      const SizedBox(height: 16),
+                      DropdownButtonFormField<int>(
+                        isExpanded: true,
+                        initialValue: _selectedTrainingId,
+                        dropdownColor: isDark
+                            ? AppTheme.primaryDark.withValues(alpha: 0.9)
+                            : Colors.white,
+                        style: TextStyle(color: txtColor),
+                        iconEnabledColor: txtColor,
+                        decoration: GlassInput.decoration(
+                          AppStrings.get('training', lang),
+                          context: context,
+                          prefixIcon: Icon(Icons.school, color: subColor),
                         ),
-                        child: Text(
-                          'Sudah punya akun? Login di sini',
-                          style: TextStyle(fontWeight: FontWeight.w600),
-                        ),
+                        items: _trainings
+                            .map(
+                              (t) => DropdownMenuItem(
+                                value: t.id,
+                                child: Container(
+                                  width: double.infinity,
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 12,
+                                    vertical: 8,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: isDark
+                                        ? Colors.white.withValues(alpha: 0.1)
+                                        : Colors.black.withValues(alpha: 0.04),
+                                    borderRadius: BorderRadius.circular(8),
+                                    border: Border.all(
+                                      color: isDark
+                                          ? Colors.white.withValues(alpha: 0.2)
+                                          : Colors.black.withValues(
+                                              alpha: 0.08,
+                                            ),
+                                    ),
+                                  ),
+                                  child: Text(
+                                    t.title,
+                                    style: TextStyle(color: txtColor),
+                                  ),
+                                ),
+                              ),
+                            )
+                            .toList(),
+                        selectedItemBuilder: (BuildContext context) {
+                          return _trainings.map<Widget>((t) {
+                            return Text(
+                              t.title,
+                              style: TextStyle(color: txtColor),
+                              overflow: TextOverflow.ellipsis,
+                            );
+                          }).toList();
+                        },
+                        onChanged: (v) =>
+                            setState(() => _selectedTrainingId = v),
+                        validator: (v) => v == null
+                            ? AppStrings.get('training_required', lang)
+                            : null,
                       ),
                     ],
-                  ),
+                    const SizedBox(height: 40),
+                    _isLoading
+                        ? Center(
+                            child: CircularProgressIndicator(
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                txtColor,
+                              ),
+                            ),
+                          )
+                        : GlassPrimaryButton(
+                            label: AppStrings.get('register_now', lang),
+                            onPressed: _handleRegister,
+                          ),
+                    const SizedBox(height: 24),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => LoginScreen(languageCode: lang),
+                          ),
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: isDark
+                            ? Colors.white
+                            : const Color(0xFF6366F1),
+                      ),
+                      child: Text(
+                        AppStrings.get('have_account', lang),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),

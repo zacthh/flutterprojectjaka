@@ -21,12 +21,22 @@ class TrainingModel {
 
   factory TrainingModel.fromJson(Map<String, dynamic> json) {
     return TrainingModel(
-      id: json['id'],
-      title: json['title'],
-      description: json['description'],
-      participantCount: json['participant_count'],
-      standard: json['standard'],
-      duration: json['duration'],
+      // Null-safe parsing: hindari TypeError kalau API berubah
+      id: json['id'] is int
+          ? json['id'] as int
+          : int.tryParse(json['id']?.toString() ?? '') ?? 0,
+      title:
+          json['title']?.toString() ??
+          json['name']?.toString() ??
+          'Training ${json['id']}',
+      description: json['description']?.toString(),
+      participantCount: json['participant_count'] is int
+          ? json['participant_count'] as int
+          : int.tryParse(json['participant_count']?.toString() ?? ''),
+      standard: json['standard']?.toString(),
+      duration: json['duration'] is int
+          ? json['duration'] as int
+          : int.tryParse(json['duration']?.toString() ?? ''),
       createdAt: json['created_at']?.toString(),
       updatedAt: json['updated_at']?.toString(),
     );

@@ -1,0 +1,165 @@
+﻿Assessment Flutter Absensi 
+Studi Kasus: Pengembangan Aplikasi Absensi (ABSENSI PPKD)
+Platform: Flutter + REST API
+Tanggal: 2 Juli 2026
+Instruksi Umum
+1. Bacalah setiap instruksi dengan seksama sebelum memulai.
+2. Gunakan framework Flutter dan konsumsi API sesuai dokumentasi yang diberikan melalui Postman Collection dan referensi UI dari Figma.
+3. Buat dalam file flutter baru
+4. Perhatikan Clean Arsitektur dan Clean Code
+5. Semua data autentikasi dan absensi harus berkomunikasi dengan REST API.
+6. Simpan data penting (seperti token autentikasi) secara lokal menggunakan SharedPreferences.
+7. Tunjukkan pemahaman terhadap struktur kode yang rapi, validasi, dan penggunaan state management sederhana (boleh setState, provider, atau bloc).
+Tugas yang Harus Dikerjakan
+1. Autentikasi Pengguna
+1.1. Buat halaman Register dengan input: nama, email, batch, training berdasarkan id training dan password. Kirimkan ke endpoint POST /register. Simpan token ke SharedPreferences.
+1.2. Buat halaman Login dengan input email dan password. Kirim ke POST /login. Jika berhasil, simpan token dan arahkan ke Dashboard.
+2. Dashboard Absensi
+2.1. Tampilkan nama pengguna dan tanggal hari ini  (Boleh ditambahkan greeting)
+2.2. Buat dua tombol atau 2 halaman atau boleh 1 halamn 2 function:
+- Absen Masuk: POST /absen-check-in
+- Absen Pulang: POST /absen-check-out
+2.3. Gunakan Geolocator untuk mengambil latitude & longitude dan kirim
+2.4 Menampilkan google map untuk lokasi (Boleh di halaman detail)
+2.5 Menampilkan statistik absen dan absen hari ini
+3. Riwayat Absensi
+3.1. Ambil dan tampilkan data dari endpoint GET /history-absen.
+3.2. Tampilkan tanggal, jam masuk/keluar, dan lokasi.
+4. Profil Pengguna
+4.1. Tampilkan data dari endpoint GET /profile.
+4.2. Buat form edit nama/email, kirim ke PUT /edit-profile.
+5. Fitur Tambahan (Bonus)
+5.1. Tombol Logout: hapus token dan arahkan ke login.
+5.2. Tombol Hapus Absen: DELETE /delete-absen?id=...
+5.3. Tambahkan fitur Dark Mode / Light Mode dengan preferensi disimpan di SharedPreferences.
+
+Link Postman
+https://drive.google.com/file/d/1_QNZ-d8HwihntMzQ4PXHNqNxyJ15WuMz/view?usp=sharing
+Link Figma sebagai referensi desain
+https://www.figma.com/design/GheFokv6sVoKqtY4k2lt9x/Absensi-PPKD?node-id=0-1&t=dWhq4ny9sKbr4lpr-1
+Link URL
+https://appabsensi.mobileprojp.com
+
+Perencanaan Implementasi
+1. Struktur Folder yang Disarankan
+- lib/api3/models
+  Menyimpan model response API seperti UserModel, AuthResponse, TrainingModel, BatchModel, AttendanceModel, AttendanceHistoryModel, dan AttendanceStatsModel.
+- lib/api3/services
+  Menyimpan konfigurasi Dio dan ApiService untuk semua komunikasi REST API.
+- lib/api3/screen
+  Menyimpan halaman utama aplikasi seperti splash, login, register, dashboard, history absensi, detail lokasi/map, profile, dan edit profile.
+- lib/api3/providers
+  Jika memakai Provider, simpan state sederhana untuk auth, profile, attendance, dan theme mode.
+
+2. Status Awal Project Saat Ini
+- Sudah ada dependency utama di pubspec.yaml: dio, shared_preferences, provider, geolocator, google_maps_flutter, intl.
+- Sudah ada screen awal: splash_screen.dart, login_screen.dart, register_screen.dart, home_screen.dart, profile_screen.dart, trainings_screen.dart, batches_screen.dart, users_screen.dart.
+- Sudah ada service untuk login, register, profile, trainings, batches, dan users.
+- Perlu ditambahkan endpoint absen: POST /absen-check-in, POST /absen-check-out, GET /history-absen, DELETE /delete-absen?id=...
+- Endpoint edit profile di brief adalah PUT /edit-profile, sementara service sekarang masih memakai PUT /profile. Perlu disesuaikan dengan endpoint assessment.
+- Penyimpanan token pada brief diminta memakai SharedPreferences. Project saat ini juga memakai flutter_secure_storage untuk auth_token. Pilih salah satu agar konsisten; untuk mengikuti brief, gunakan SharedPreferences.
+- HomeScreen perlu dirapikan karena daftar screen dan item bottom navigation belum selaras dengan kebutuhan absensi.
+
+3. Urutan Pengerjaan
+3.1. Persiapan API dan Local Storage
+- Rapikan base URL menjadi https://appabsensi.mobileprojp.com/api.
+- Buat interceptor Dio untuk menambahkan header Authorization: Bearer token.
+- Buat helper SharedPreferences untuk saveToken, getToken, clearToken, saveThemeMode, dan getThemeMode.
+- Pastikan splash screen mengecek token lokal lalu mengarahkan user ke Login atau Dashboard.
+
+3.2. Autentikasi
+- LoginScreen:
+  Validasi email dan password tidak kosong.
+  Kirim POST /login.
+  Simpan token ke SharedPreferences.
+  Arahkan ke Dashboard jika berhasil.
+- RegisterScreen:
+  Input name, email, batch_id, training_id, password, dan password_confirmation.
+  Ambil pilihan batch dari GET /batches.
+  Ambil pilihan training dari GET /trainings.
+  Kirim POST /register.
+  Simpan token jika response menyediakan token, atau arahkan ke Login jika API hanya membuat akun.
+
+3.3. Dashboard Absensi
+- Buat DashboardScreen sebagai halaman utama setelah login.
+- Tampilkan greeting, nama user dari GET /profile, dan tanggal hari ini.
+- Tampilkan statistik absen dan status absen hari ini.
+- Tambahkan tombol Absen Masuk dan Absen Pulang.
+- Saat tombol ditekan:
+  Minta permission lokasi.
+  Ambil latitude dan longitude dengan Geolocator.
+  Kirim POST /absen-check-in atau POST /absen-check-out.
+  Refresh statistik dan status hari ini.
+- Siapkan loading, error message, dan success snackbar.
+
+3.4. Riwayat Absensi
+- Buat AttendanceHistoryScreen.
+- Ambil data dari GET /history-absen.
+- Tampilkan tanggal, jam masuk, jam keluar, latitude, longitude, dan alamat jika tersedia.
+- Tambahkan empty state saat belum ada riwayat.
+- Tambahkan pull to refresh.
+- Bonus: tombol hapus absen memakai DELETE /delete-absen?id=...
+
+3.5. Lokasi dan Google Map
+- Buat AttendanceMapScreen atau detail pada history.
+- Tampilkan GoogleMap berdasarkan latitude dan longitude dari data absen.
+- Tampilkan marker lokasi absen.
+- Jika Google Maps API key belum dikonfigurasi, siapkan fallback tampilan koordinat dan tombol buka maps via URL.
+
+3.6. Profil Pengguna
+- ProfileScreen:
+  Ambil data dari GET /profile.
+  Tampilkan nama, email, batch, training, dan foto profil jika tersedia.
+- EditProfileScreen:
+  Form edit nama dan email.
+  Kirim PUT /edit-profile.
+  Refresh profile setelah berhasil.
+- Tambahkan tombol logout:
+  Hapus token dari SharedPreferences.
+  Reset token ApiService.
+  Arahkan ke Login.
+
+3.7. Dark Mode dan Light Mode
+- Buat ThemeProvider sederhana.
+- Simpan pilihan tema ke SharedPreferences.
+- Tambahkan toggle tema di ProfileScreen atau SettingScreen.
+- Pastikan MaterialApp membaca ThemeMode dari provider.
+
+4. Rekomendasi Navigasi
+- SplashScreen
+- LoginScreen
+- RegisterScreen
+- HomeScreen dengan bottom navigation:
+  Dashboard
+  Riwayat
+  Profil
+- Halaman tambahan:
+  AttendanceMapScreen
+  EditProfileScreen
+
+5. Rekomendasi Model Baru
+- AttendanceModel:
+  id, date, checkInTime, checkOutTime, checkInLatitude, checkInLongitude, checkOutLatitude, checkOutLongitude, status.
+- AttendanceStatsModel:
+  totalHadir, totalTerlambat, totalIzin, totalAlpha, todayStatus.
+- ApiResponseModel:
+  message, data, errors.
+
+6. Checklist Selesai
+- Login dan register terkoneksi API.
+- Token tersimpan dan dibaca ulang saat app dibuka.
+- Dashboard menampilkan profile, tanggal, statistik, dan absen hari ini.
+- Absen masuk dan pulang mengirim latitude serta longitude.
+- Riwayat absensi tampil dari API.
+- Detail lokasi tampil di Google Map atau fallback koordinat.
+- Profile tampil dan bisa diedit memakai PUT /edit-profile.
+- Logout menghapus token.
+- Hapus absen berjalan jika endpoint tersedia.
+- Dark mode/light mode tersimpan.
+- Loading, error, empty state, dan validasi form sudah ada.
+- Tidak ada mismatch pada bottom navigation dan daftar screen.
+
+7. Catatan Risiko
+- Postman collection yang ada di folder saat ini lebih banyak berisi auth, profile, users, trainings, dan batches. Endpoint absensi perlu diuji langsung dari dokumentasi/collection terbaru atau endpoint yang disebut di brief.
+- Jika response API absensi berbeda dari asumsi model, model dan parsing harus disesuaikan setelah melihat response asli.
+- Google Maps Android/iOS membutuhkan API key dan konfigurasi platform, jadi fitur map perlu dicek di device/emulator.

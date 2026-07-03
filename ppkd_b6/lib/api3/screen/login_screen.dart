@@ -1,12 +1,17 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import '../services/api_response_parser.dart';
 import '../services/api_services.dart';
+import '../services/app_strings.dart';
+import '../services/local_storage_service.dart';
+import '../theme/app_theme.dart';
+import 'forgot_password_screen.dart';
 import 'home_screen.dart';
 import 'register_screen.dart';
 
 class LoginScreen extends StatefulWidget {
-  const LoginScreen({super.key});
+  final String languageCode;
+  const LoginScreen({super.key, this.languageCode = 'id'});
 
   @override
   State<LoginScreen> createState() => _LoginScreenState();
@@ -18,6 +23,7 @@ class _LoginScreenState extends State<LoginScreen> {
   final _passwordController = TextEditingController();
 
   bool _isLoading = false;
+  bool _obscurePassword = true;
   final ApiService _apiService = ApiService();
 
   Future<void> _handleLogin() async {
@@ -31,17 +37,16 @@ class _LoginScreenState extends State<LoginScreen> {
         password: _passwordController.text,
       );
 
-      final data = response.data;
-      final String? token = data['token'] ?? data['data']?['token'];
+      final token = ApiResponseParser.token(response.data);
 
       if (token == null) {
-        throw 'Token tidak ditemukan di response. Cek Debug Console.';
+        throw AppStrings.get('token_not_found', widget.languageCode);
       }
 
       ApiService.token = token;
 
-      const storage = FlutterSecureStorage();
-      await storage.write(key: 'auth_token', value: token);
+      await LocalStorageService.saveToken(token);
+      await LocalStorageService.saveLanguage(widget.languageCode);
 
       if (!mounted) return;
       Navigator.pushReplacement(
@@ -68,161 +73,206 @@ class _LoginScreenState extends State<LoginScreen> {
     super.dispose();
   }
 
-  InputDecoration _inputDecoration(String label, IconData icon) {
-    return InputDecoration(
-      labelText: label,
-      labelStyle: TextStyle(color: Colors.grey.shade700),
-      prefixIcon: Icon(icon, color: Colors.blue.shade600),
-      filled: true,
-      fillColor: Colors.grey.shade100,
-      border: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      enabledBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide.none,
-      ),
-      focusedBorder: OutlineInputBorder(
-        borderRadius: BorderRadius.circular(16),
-        borderSide: BorderSide(color: Colors.blue.shade400, width: 2),
-      ),
-      contentPadding: EdgeInsets.symmetric(horizontal: 20, vertical: 16),
-    );
-  }
+  // _inputDecoration removed, replaced by GlassInput.decoration
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final txtColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final subColor = isDark ? Colors.white70 : const Color(0xFF475569);
+    final lang = widget.languageCode;
+
+    final bgColors = isDark
+        ? const [Color(0xFF1E3A8A), Color(0xFF020617)]
+        : const [Color(0xFFEFF6FF), Color(0xFFBFDBFE)];
+
+    final containerColor = isDark ? Colors.white.withValues(alpha: 0.18) : Colors.black.withValues(alpha: 0.05);
+    final shadowColor = isDark ? Colors.black.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.1);
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1E3C72), // Deep Blue
-              Color(0xFF2A5298), // Lighter Blue
-            ],
+          gradient: RadialGradient(
+            center: Alignment.topLeft,
+            radius: 1.5,
+            colors: bgColors,
           ),
         ),
         child: Center(
           child: SingleChildScrollView(
-            padding: EdgeInsets.symmetric(horizontal: 24, vertical: 48),
-            child: Card(
-              elevation: 12,
-              shadowColor: Colors.black38,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(28),
-              ),
-              child: Padding(
-                padding: EdgeInsets.all(32),
-                child: Form(
-                  key: _formKey,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      Icon(
-                        Icons.lock_outline,
-                        size: 60,
-                        color: Color(0xFF1E3C72),
-                      ),
-                      SizedBox(height: 16),
-                      Text(
-                        'Selamat Datang',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 28,
-                          fontWeight: FontWeight.w800,
-                          color: Colors.blue.shade900,
-                          letterSpacing: 0.5,
-                        ),
-                      ),
-                      SizedBox(height: 8),
-                      Text(
-                        'Login untuk melanjutkan',
-                        textAlign: TextAlign.center,
-                        style: TextStyle(
-                          fontSize: 14,
-                          color: Colors.grey.shade600,
-                        ),
-                      ),
-                      SizedBox(height: 32),
-                      TextFormField(
-                        controller: _emailController,
-                        decoration: _inputDecoration('Email', Icons.email),
-                        keyboardType: TextInputType.emailAddress,
-                        validator: (value) => (value == null || value.isEmpty)
-                            ? 'Email wajib diisi'
-                            : null,
-                      ),
-                      SizedBox(height: 16),
-                      TextFormField(
-                        controller: _passwordController,
-                        decoration: _inputDecoration('Password', Icons.lock),
-                        obscureText: true,
-                        validator: (value) => (value == null || value.isEmpty)
-                            ? 'Password wajib diisi'
-                            : null,
-                      ),
-                      SizedBox(height: 40),
-                      Container(
-                        height: 55,
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+            child: GlassCard(
+              child: Form(
+                key: _formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    Center(
+                      child: Container(
+                        width: 80,
+                        height: 80,
+                        padding: const EdgeInsets.all(4),
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(16),
-                          gradient: LinearGradient(
-                            colors: [Color(0xFF1E3C72), Color(0xFF2A5298)],
-                          ),
+                          color: containerColor,
+                          borderRadius: BorderRadius.circular(28),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black26,
-                              blurRadius: 8,
-                              offset: Offset(0, 4),
+                              color: shadowColor,
+                              blurRadius: 20,
+                              offset: const Offset(0, 8),
                             ),
                           ],
                         ),
-                        child: ElevatedButton(
-                          onPressed: _isLoading ? null : _handleLogin,
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.transparent,
-                            shadowColor: Colors.transparent,
-                            shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(16),
+                        child: Center(
+                          child: ClipRRect(
+                            borderRadius: BorderRadius.circular(24),
+                            child: Image.asset(
+                              'assets/images/logo-absensi.jpg',
+                              fit: BoxFit.contain,
                             ),
                           ),
-                          child: _isLoading
-                              ? CircularProgressIndicator(color: Colors.white)
-                              : Text(
-                                  'LOGIN',
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: FontWeight.bold,
-                                    color: Colors.white,
-                                    letterSpacing: 1.2,
-                                  ),
-                                ),
                         ),
                       ),
-                      SizedBox(height: 24),
-                      TextButton(
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      AppStrings.get('welcome', lang),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 28,
+                        fontWeight: FontWeight.w800,
+                        color: txtColor,
+                        letterSpacing: 0.5,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      AppStrings.get('login_continue', lang),
+                      textAlign: TextAlign.center,
+                      style: TextStyle(fontSize: 14, color: subColor),
+                    ),
+                    const SizedBox(height: 24),
+                    TextFormField(
+                      controller: _emailController,
+                      style: TextStyle(color: txtColor),
+                      decoration: GlassInput.decoration(
+                        AppStrings.get('email', lang),
+                        context: context,
+                        prefixIcon: Icon(
+                          Icons.email,
+                          color: subColor,
+                        ),
+                      ),
+                      keyboardType: TextInputType.emailAddress,
+                      validator: (value) => (value == null || value.isEmpty)
+                          ? AppStrings.get('email_required', lang)
+                          : null,
+                    ),
+                    const SizedBox(height: 16),
+                    TextFormField(
+                      controller: _passwordController,
+                      style: TextStyle(color: txtColor),
+                      decoration: GlassInput.decoration(
+                        AppStrings.get('password', lang),
+                        context: context,
+                        prefixIcon: Icon(Icons.lock, color: subColor),
+                        suffixIcon: IconButton(
+                          icon: Icon(
+                            _obscurePassword ? Icons.visibility_off : Icons.visibility,
+                            color: subColor,
+                          ),
+                          onPressed: () {
+                            setState(() => _obscurePassword = !_obscurePassword);
+                          },
+                        ),
+                      ),
+                      obscureText: _obscurePassword,
+                      validator: (value) => (value == null || value.isEmpty)
+                          ? AppStrings.get('password_required', lang)
+                          : null,
+                    ),
+                    Align(
+                      alignment: Alignment.centerRight,
+                      child: TextButton(
                         onPressed: () {
-                          Navigator.pushReplacement(
+                          Navigator.push(
                             context,
                             MaterialPageRoute(
-                              builder: (_) => const RegisterScreen(),
+                              builder: (_) => ForgotPasswordScreen(languageCode: lang),
                             ),
                           );
                         },
                         style: TextButton.styleFrom(
-                          foregroundColor: Colors.blue.shade700,
+                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                          minimumSize: Size.zero,
+                          tapTargetSize: MaterialTapTargetSize.shrinkWrap,
                         ),
                         child: Text(
-                          'Belum punya akun? Daftar di sini',
-                          style: TextStyle(fontWeight: FontWeight.w600),
+                          AppStrings.get('forgot_password', lang),
+                          style: const TextStyle(
+                            fontSize: 12,
+                            color: Color(0xFF3B82F6),
+                            fontWeight: FontWeight.w600,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    const SizedBox(height: 16),
+                    _isLoading
+                        ? Center(
+                            child: CircularProgressIndicator(
+                              valueColor: AlwaysStoppedAnimation<Color>(
+                                txtColor,
+                              ),
+                            ),
+                          )
+                        : GlassPrimaryButton(
+                            label: AppStrings.get('login', lang),
+                            onPressed: _handleLogin,
+                          ),
+                    const SizedBox(height: 24),
+                    TextButton(
+                      onPressed: () {
+                        Navigator.pushReplacement(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => RegisterScreen(languageCode: lang),
+                          ),
+                        );
+                      },
+                      style: TextButton.styleFrom(
+                        foregroundColor: isDark ? Colors.white : const Color(0xFF6366F1),
+                      ),
+                      child: Text(
+                        AppStrings.get('no_account', lang),
+                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: isDark ? Colors.white24 : Colors.black12,
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        Container(
+                          width: 24,
+                          height: 8,
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF2563EB),
+                            borderRadius: BorderRadius.circular(4),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ],
                 ),
               ),
             ),

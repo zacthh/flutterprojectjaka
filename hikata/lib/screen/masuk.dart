@@ -3,7 +3,6 @@ import 'package:ppkd_b6/database/database_helper.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/providers/mission_provider.dart';
 import 'package:ppkd_b6/providers/profile_provider.dart';
-import 'package:ppkd_b6/screen/pengenalan/pilih_bahasa.dart';
 import 'package:ppkd_b6/screen/reset_sandi.dart';
 import 'package:ppkd_b6/screen/tata_utama.dart';
 import 'package:ppkd_b6/theme/aset_aplikasi.dart';
@@ -81,22 +80,18 @@ class _LoginScreenState extends State<LoginScreen>
         final prefs = await SharedPreferences.getInstance();
         await prefs.setInt('active_user_id', user['id'] as int);
         await prefs.setString('user_avatar', user['avatar'] as String? ?? '🐼');
-        final bool onboardingDone =
-            prefs.getBool('has_completed_onboarding') ?? false;
+        // Jika berhasil login, berarti pengguna sudah pernah melewati onboarding
+        await prefs.setBool('has_completed_onboarding', true);
+
         if (!mounted) return;
         // Refresh providers with the newly logged-in user's data
         await context.read<ProfileProvider>().refresh();
         if (!mounted) return;
         context.read<MissionProvider>().loadMissions();
-        // Returning users who already finished onboarding go straight to the
-        // main app; only first-time users see the language/goal intro flow.
+
         Navigator.pushReplacement(
           context,
-          MaterialPageRoute(
-            builder: (_) => onboardingDone
-                ? const TataUtama()
-                : const LanguageSelectScreen(),
-          ),
+          MaterialPageRoute(builder: (_) => const TataUtama()),
         );
       }
     }
@@ -359,15 +354,23 @@ class _LoginScreenState extends State<LoginScreen>
                                       label: 'Google',
                                       iconAsset: AppAssets.googleIcon,
                                       onPressed: () {
-                                        ScaffoldMessenger.of(context).showSnackBar(
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              t.auth.messages.socialLoginComingSoon,
-                                              style: const TextStyle(fontFamily: 'Poppins'),
+                                              t
+                                                  .auth
+                                                  .messages
+                                                  .socialLoginComingSoon,
+                                              style: const TextStyle(
+                                                fontFamily: 'Poppins',
+                                              ),
                                             ),
                                             behavior: SnackBarBehavior.floating,
                                             shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(12),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
                                             ),
                                           ),
                                         );
@@ -380,15 +383,23 @@ class _LoginScreenState extends State<LoginScreen>
                                       label: 'Apple',
                                       iconAsset: AppAssets.appleIcon,
                                       onPressed: () {
-                                        ScaffoldMessenger.of(context).showSnackBar(
+                                        ScaffoldMessenger.of(
+                                          context,
+                                        ).showSnackBar(
                                           SnackBar(
                                             content: Text(
-                                              t.auth.messages.socialLoginComingSoon,
-                                              style: const TextStyle(fontFamily: 'Poppins'),
+                                              t
+                                                  .auth
+                                                  .messages
+                                                  .socialLoginComingSoon,
+                                              style: const TextStyle(
+                                                fontFamily: 'Poppins',
+                                              ),
                                             ),
                                             behavior: SnackBarBehavior.floating,
                                             shape: RoundedRectangleBorder(
-                                              borderRadius: BorderRadius.circular(12),
+                                              borderRadius:
+                                                  BorderRadius.circular(12),
                                             ),
                                           ),
                                         );

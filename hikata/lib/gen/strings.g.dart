@@ -196,7 +196,7 @@ class _StringsCommonId {
 	String get tip => 'Pengingat:';
 	String get reading => 'Cara baca';
 	String get memoryTip => 'Tips Hafalan';
-	String get japaneseScriptGuide => ' Huruf Jepang';
+	String get japaneseScriptGuide => 'Pengertian Huruf Jepang';
 	String get scriptGuideDesc => 'Hiragana, Katakana, Dakuten, Youon & lainnya';
 	String get navHome => 'Beranda';
 	String get navLearn => 'Belajar';
@@ -1365,7 +1365,7 @@ extension on Translations {
 			case 'common.tip': return 'Pengingat:';
 			case 'common.reading': return 'Cara baca';
 			case 'common.memoryTip': return 'Tips Hafalan';
-			case 'common.japaneseScriptGuide': return ' Huruf Jepang';
+			case 'common.japaneseScriptGuide': return 'Pengertian Huruf Jepang';
 			case 'common.scriptGuideDesc': return 'Hiragana, Katakana, Dakuten, Youon & lainnya';
 			case 'common.navHome': return 'Beranda';
 			case 'common.navLearn': return 'Belajar';

@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 import '../services/api_services.dart';
+import '../services/local_storage_service.dart';
 import 'home_screen.dart';
-import 'login_screen.dart';
+import 'language_selection_screen.dart';
 
 class Api3SplashScreen extends StatefulWidget {
   const Api3SplashScreen({super.key});
@@ -20,8 +20,7 @@ class _Api3SplashScreenState extends State<Api3SplashScreen> {
   }
 
   Future<void> _checkToken() async {
-    const storage = FlutterSecureStorage();
-    final token = await storage.read(key: 'auth_token');
+    final token = await LocalStorageService.getToken();
 
     // Memberikan jeda sedikit untuk efek splash screen
     await Future.delayed(const Duration(seconds: 2));
@@ -37,69 +36,111 @@ class _Api3SplashScreenState extends State<Api3SplashScreen> {
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
+        MaterialPageRoute(builder: (_) => const LanguageSelectionScreen()),
       );
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final txtColor = isDark ? Colors.white : const Color(0xFF0F172A);
+    final subColor = isDark ? Colors.white70 : const Color(0xFF475569);
+    final containerColor = isDark ? Colors.white.withValues(alpha: 0.18) : Colors.black.withValues(alpha: 0.05);
+    final shadowColor = isDark ? Colors.black.withValues(alpha: 0.3) : Colors.black.withValues(alpha: 0.1);
+
+    final bgColors = isDark
+        ? const [Color(0xFF1E3A8A), Color(0xFF020617)]
+        : const [Color(0xFFEFF6FF), Color(0xFFBFDBFE)];
+
     return Scaffold(
       body: Container(
         decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              Color(0xFF1E3C72), // Deep Blue
-              Color(0xFF2A5298), // Lighter Blue
-            ],
+          gradient: RadialGradient(
+            center: Alignment.topLeft,
+            radius: 1.5,
+            colors: bgColors,
           ),
         ),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              Container(
-                padding: EdgeInsets.all(24),
-                decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.1),
-                  shape: BoxShape.circle,
-                  boxShadow: [
-                    BoxShadow(
-                      color: Colors.black12,
-                      blurRadius: 16,
-                      offset: Offset(0, 8),
+        child: Stack(
+          children: [
+            Center(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 80,
+                    height: 80,
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: containerColor,
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: [
+                        BoxShadow(
+                          color: shadowColor,
+                          blurRadius: 20,
+                          offset: const Offset(0, 8),
+                        ),
+                      ],
                     ),
-                  ],
-                ),
-                child: Icon(Icons.school, size: 80, color: Colors.white),
+                    child: Center(
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(24),
+                        child: Image.asset(
+                          'assets/images/logo-absensi.jpg',
+                          fit: BoxFit.contain,
+                        ),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(height: 32),
+                  Text(
+                    'HI PROBSEN',
+                    style: TextStyle(
+                      fontSize: 24,
+                      fontWeight: FontWeight.w800,
+                      color: txtColor,
+                      letterSpacing: 1.5,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'Teman absenmu yang akurat',
+                    style: TextStyle(
+                      fontSize: 16,
+                      color: subColor,
+                      letterSpacing: 0.5,
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(height: 24),
-              Text(
-                'Absensi PPKD Jakarta Pusat',
-                style: TextStyle(
-                  fontSize: 24,
-                  fontWeight: FontWeight.w800,
-                  color: Colors.white,
-                  letterSpacing: 1.5,
-                ),
+            ),
+            Positioned(
+              bottom: 60,
+              left: 0,
+              right: 0,
+              child: Column(
+                children: [
+                  SizedBox(
+                    width: 32,
+                    height: 32,
+                    child: CircularProgressIndicator(
+                      valueColor: AlwaysStoppedAnimation<Color>(txtColor),
+                      strokeWidth: 3,
+                    ),
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'Memuat...',
+                    style: TextStyle(
+                      fontSize: 11,
+                      color: subColor.withValues(alpha: 0.8),
+                    ),
+                  ),
+                ],
               ),
-              SizedBox(height: 8),
-              Text(
-                'Sistem Informasi Absensi',
-                style: TextStyle(
-                  fontSize: 16,
-                  color: Colors.white.withValues(alpha: 0.8),
-                  letterSpacing: 0.5,
-                ),
-              ),
-              SizedBox(height: 48),
-              CircularProgressIndicator(
-                valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );
