@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shimmer/shimmer.dart';
 
 import '../models/batch_model.dart';
 import '../models/training_model.dart';
@@ -325,169 +324,135 @@ class _RegisterScreenState extends State<RegisterScreen> {
                           setState(() => _jenisKelamin = value!),
                     ),
                     const SizedBox(height: 16),
-                    if (_loadingDropdowns) ...[
-                      DropdownButtonFormField<String>(
-                        items: const [],
-                        onChanged: null,
-                        decoration: GlassInput.decoration(
-                          AppStrings.get('batch', lang),
-                          context: context,
-                          prefixIcon: Icon(Icons.group, color: subColor),
-                        ),
-                        hint: Shimmer.fromColors(
-                          baseColor: subColor.withValues(alpha: 0.3),
-                          highlightColor: subColor.withValues(alpha: 0.1),
-                          child: Container(
-                            height: 16,
-                            width: 120,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        ),
+                    DropdownButtonFormField<int>(
+                      isExpanded: true,
+                      initialValue: _selectedBatchId,
+                      dropdownColor: isDark
+                          ? AppTheme.primaryDark.withValues(alpha: 0.9)
+                          : Colors.white,
+                      style: TextStyle(color: txtColor),
+                      iconEnabledColor: txtColor,
+                      decoration: GlassInput.decoration(
+                        AppStrings.get('batch', lang),
+                        context: context,
+                        prefixIcon: Icon(Icons.group, color: subColor),
                       ),
-                      const SizedBox(height: 16),
-                      DropdownButtonFormField<String>(
-                        items: const [],
-                        onChanged: null,
-                        decoration: GlassInput.decoration(
-                          AppStrings.get('training', lang),
-                          context: context,
-                          prefixIcon: Icon(Icons.school, color: subColor),
-                        ),
-                        hint: Shimmer.fromColors(
-                          baseColor: subColor.withValues(alpha: 0.3),
-                          highlightColor: subColor.withValues(alpha: 0.1),
-                          child: Container(
-                            height: 16,
-                            width: 160,
-                            decoration: BoxDecoration(
-                              color: Colors.white,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ),
-                        ),
+                      hint: Text(
+                        _loadingDropdowns ? 'Memuat data...' : 'Pilih ${AppStrings.get('batch', lang)}',
+                        style: TextStyle(color: subColor),
                       ),
-                    ] else ...[
-                      DropdownButtonFormField<int>(
-                        isExpanded: true,
-                        initialValue: _selectedBatchId,
-                        dropdownColor: isDark
-                            ? AppTheme.primaryDark.withValues(alpha: 0.9)
-                            : Colors.white,
-                        style: TextStyle(color: txtColor),
-                        iconEnabledColor: txtColor,
-                        decoration: GlassInput.decoration(
-                          AppStrings.get('batch', lang),
-                          context: context,
-                          prefixIcon: Icon(Icons.group, color: subColor),
-                        ),
-                        items: _batches
-                            .map(
-                              (b) => DropdownMenuItem(
-                                value: b.id,
-                                child: Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? Colors.white.withValues(alpha: 0.1)
-                                        : Colors.black.withValues(alpha: 0.04),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
+                      items: _loadingDropdowns
+                          ? null
+                          : _batches
+                              .map(
+                                (b) => DropdownMenuItem(
+                                  value: b.id,
+                                  child: Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
                                       color: isDark
-                                          ? Colors.white.withValues(alpha: 0.2)
-                                          : Colors.black.withValues(
-                                              alpha: 0.08,
-                                            ),
+                                          ? Colors.white.withValues(alpha: 0.1)
+                                          : Colors.black.withValues(alpha: 0.04),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: isDark
+                                            ? Colors.white.withValues(alpha: 0.2)
+                                            : Colors.black.withValues(
+                                                alpha: 0.08,
+                                              ),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      b.name,
+                                      style: TextStyle(color: txtColor),
                                     ),
                                   ),
-                                  child: Text(
-                                    b.name,
-                                    style: TextStyle(color: txtColor),
-                                  ),
                                 ),
-                              ),
-                            )
-                            .toList(),
-                        selectedItemBuilder: (BuildContext context) {
-                          return _batches.map<Widget>((b) {
-                            return Text(
-                              b.name,
-                              style: TextStyle(color: txtColor),
-                            );
-                          }).toList();
-                        },
-                        onChanged: (v) => setState(() => _selectedBatchId = v),
-                        validator: (v) => v == null
-                            ? AppStrings.get('batch_required', lang)
-                            : null,
+                              )
+                              .toList(),
+                      selectedItemBuilder: (BuildContext context) {
+                        return _batches.map<Widget>((b) {
+                          return Text(
+                            b.name,
+                            style: TextStyle(color: txtColor),
+                          );
+                        }).toList();
+                      },
+                      onChanged: _loadingDropdowns ? null : (v) => setState(() => _selectedBatchId = v),
+                      validator: (v) => v == null
+                          ? AppStrings.get('batch_required', lang)
+                          : null,
+                    ),
+                    const SizedBox(height: 16),
+                    DropdownButtonFormField<int>(
+                      isExpanded: true,
+                      initialValue: _selectedTrainingId,
+                      dropdownColor: isDark
+                          ? AppTheme.primaryDark.withValues(alpha: 0.9)
+                          : Colors.white,
+                      style: TextStyle(color: txtColor),
+                      iconEnabledColor: txtColor,
+                      decoration: GlassInput.decoration(
+                        AppStrings.get('training', lang),
+                        context: context,
+                        prefixIcon: Icon(Icons.school, color: subColor),
                       ),
-                      const SizedBox(height: 16),
-                      DropdownButtonFormField<int>(
-                        isExpanded: true,
-                        initialValue: _selectedTrainingId,
-                        dropdownColor: isDark
-                            ? AppTheme.primaryDark.withValues(alpha: 0.9)
-                            : Colors.white,
-                        style: TextStyle(color: txtColor),
-                        iconEnabledColor: txtColor,
-                        decoration: GlassInput.decoration(
-                          AppStrings.get('training', lang),
-                          context: context,
-                          prefixIcon: Icon(Icons.school, color: subColor),
-                        ),
-                        items: _trainings
-                            .map(
-                              (t) => DropdownMenuItem(
-                                value: t.id,
-                                child: Container(
-                                  width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 12,
-                                    vertical: 8,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isDark
-                                        ? Colors.white.withValues(alpha: 0.1)
-                                        : Colors.black.withValues(alpha: 0.04),
-                                    borderRadius: BorderRadius.circular(8),
-                                    border: Border.all(
+                      hint: Text(
+                        _loadingDropdowns ? 'Memuat data...' : 'Pilih ${AppStrings.get('training', lang)}',
+                        style: TextStyle(color: subColor),
+                      ),
+                      items: _loadingDropdowns
+                          ? null
+                          : _trainings
+                              .map(
+                                (t) => DropdownMenuItem(
+                                  value: t.id,
+                                  child: Container(
+                                    width: double.infinity,
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
                                       color: isDark
-                                          ? Colors.white.withValues(alpha: 0.2)
-                                          : Colors.black.withValues(
-                                              alpha: 0.08,
-                                            ),
+                                          ? Colors.white.withValues(alpha: 0.1)
+                                          : Colors.black.withValues(alpha: 0.04),
+                                      borderRadius: BorderRadius.circular(8),
+                                      border: Border.all(
+                                        color: isDark
+                                            ? Colors.white.withValues(alpha: 0.2)
+                                            : Colors.black.withValues(
+                                                alpha: 0.08,
+                                              ),
+                                      ),
+                                    ),
+                                    child: Text(
+                                      t.title,
+                                      style: TextStyle(color: txtColor),
                                     ),
                                   ),
-                                  child: Text(
-                                    t.title,
-                                    style: TextStyle(color: txtColor),
-                                  ),
                                 ),
-                              ),
-                            )
-                            .toList(),
-                        selectedItemBuilder: (BuildContext context) {
-                          return _trainings.map<Widget>((t) {
-                            return Text(
-                              t.title,
-                              style: TextStyle(color: txtColor),
-                              overflow: TextOverflow.ellipsis,
-                            );
-                          }).toList();
-                        },
-                        onChanged: (v) =>
-                            setState(() => _selectedTrainingId = v),
-                        validator: (v) => v == null
-                            ? AppStrings.get('training_required', lang)
-                            : null,
-                      ),
-                    ],
+                              )
+                              .toList(),
+                      selectedItemBuilder: (BuildContext context) {
+                        return _trainings.map<Widget>((t) {
+                          return Text(
+                            t.title,
+                            style: TextStyle(color: txtColor),
+                            overflow: TextOverflow.ellipsis,
+                          );
+                        }).toList();
+                      },
+                      onChanged: _loadingDropdowns ? null : (v) =>
+                          setState(() => _selectedTrainingId = v),
+                      validator: (v) => v == null
+                          ? AppStrings.get('training_required', lang)
+                          : null,
+                    ),
                     const SizedBox(height: 40),
                     _isLoading
                         ? Center(
@@ -516,9 +481,24 @@ class _RegisterScreenState extends State<RegisterScreen> {
                             ? Colors.white
                             : const Color(0xFF6366F1),
                       ),
-                      child: Text(
-                        AppStrings.get('have_account', lang),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      child: RichText(
+                        text: TextSpan(
+                          text: AppStrings.get('have_account_prefix', lang),
+                          style: TextStyle(
+                            color: subColor,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: AppStrings.get('have_account_action', lang),
+                              style: const TextStyle(
+                                color: Color(0xFF3B82F6), // blue accent
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ],

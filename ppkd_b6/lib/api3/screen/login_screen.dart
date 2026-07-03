@@ -244,9 +244,24 @@ class _LoginScreenState extends State<LoginScreen> {
                       style: TextButton.styleFrom(
                         foregroundColor: isDark ? Colors.white : const Color(0xFF6366F1),
                       ),
-                      child: Text(
-                        AppStrings.get('no_account', lang),
-                        style: const TextStyle(fontWeight: FontWeight.w600),
+                      child: RichText(
+                        text: TextSpan(
+                          text: AppStrings.get('no_account_prefix', lang),
+                          style: TextStyle(
+                            color: subColor,
+                            fontSize: 14,
+                            fontWeight: FontWeight.w500,
+                          ),
+                          children: [
+                            TextSpan(
+                              text: AppStrings.get('no_account_action', lang),
+                              style: const TextStyle(
+                                color: Color(0xFF3B82F6), // blue accent
+                                fontWeight: FontWeight.bold,
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                     const SizedBox(height: 24),
