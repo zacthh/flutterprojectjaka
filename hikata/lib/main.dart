@@ -1,8 +1,11 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:ppkd_b6/firebase_options.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/providers/mission_provider.dart';
 import 'package:ppkd_b6/providers/profile_provider.dart';
+import 'package:ppkd_b6/providers/auth_provider.dart';
 import 'package:ppkd_b6/screen/layar_splash.dart';
 import 'package:ppkd_b6/screen/pengenalan/pilih_bahasa.dart';
 import 'package:ppkd_b6/services/layanan_notifikasi.dart';
@@ -17,6 +20,7 @@ void main() async {
   await NotificationService.init();
   await PronunciationService.init();
   await ThemeService.init();
+  await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   final prefs = await SharedPreferences.getInstance();
   final savedLang = prefs.getString('selected_language') ?? 'id';
@@ -29,6 +33,9 @@ void main() async {
   runApp(
     MultiProvider(
       providers: [
+        ChangeNotifierProvider(
+          create: (_) => AuthProvider(),
+        ),
         ChangeNotifierProvider(
           create: (_) => ProfileProvider()..loadProfileData(),
         ),

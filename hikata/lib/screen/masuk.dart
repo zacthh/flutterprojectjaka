@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:ppkd_b6/database/database_helper.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/providers/mission_provider.dart';
 import 'package:ppkd_b6/providers/profile_provider.dart';
@@ -10,7 +9,7 @@ import 'package:ppkd_b6/theme/tema_aplikasi.dart';
 import 'package:ppkd_b6/widgets/common/tombol_gradient.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
+import 'package:ppkd_b6/providers/auth_provider.dart';
 import 'daftar.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -59,14 +58,17 @@ class _LoginScreenState extends State<LoginScreen>
       final String email = emailController.text.trim();
       final String password = passwordController.text;
 
-      final Map<String, dynamic>? user = await DatabaseHelper.instance
-          .loginUser(email, password);
+      final authProvider = context.read<AuthProvider>();
+      final bool success = await authProvider.login(email, password);
+
       if (!mounted) return;
-      if (user == null) {
+      if (!success) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              Translations.of(context).auth.messages.loginFailed,
+              authProvider.errorMessage.isNotEmpty
+                  ? authProvider.errorMessage
+                  : Translations.of(context).auth.messages.loginFailed,
               style: TextStyle(fontFamily: 'Poppins'),
             ),
             backgroundColor: Colors.red,
@@ -76,15 +78,12 @@ class _LoginScreenState extends State<LoginScreen>
             ),
           ),
         );
+        authProvider.clearError();
       } else {
         final prefs = await SharedPreferences.getInstance();
-        await prefs.setInt('active_user_id', user['id'] as int);
-        await prefs.setString('user_avatar', user['avatar'] as String? ?? '🐼');
-        // Jika berhasil login, berarti pengguna sudah pernah melewati onboarding
         await prefs.setBool('has_completed_onboarding', true);
 
         if (!mounted) return;
-        // Refresh providers with the newly logged-in user's data
         await context.read<ProfileProvider>().refresh();
         if (!mounted) return;
         context.read<MissionProvider>().loadMissions();
@@ -94,6 +93,75 @@ class _LoginScreenState extends State<LoginScreen>
           MaterialPageRoute(builder: (_) => const TataUtama()),
         );
       }
+    }
+  }
+
+  void _loginWithGoogle() async {
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.loginWithGoogle();
+    
+    if (!mounted) return;
+    if (success) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('has_completed_onboarding', true);
+        
+        if (!mounted) return;
+        await context.read<ProfileProvider>().refresh();
+        if (!mounted) return;
+        context.read<MissionProvider>().loadMissions();
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const TataUtama()),
+        );
+    } else if (authProvider.errorMessage.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(authProvider.errorMessage),
+            backgroundColor: Colors.red,
+          ),
+        );
+        authProvider.clearError();
+    }
+  }
+
+  void _loginWithApple() async {
+    if (Theme.of(context).platform == TargetPlatform.android) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Login Apple hanya didukung pada perangkat iOS.',
+            style: TextStyle(fontFamily: 'Poppins'),
+          ),
+          backgroundColor: Colors.orange,
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+      return;
+    }
+    final authProvider = context.read<AuthProvider>();
+    final success = await authProvider.loginWithApple();
+    
+    if (!mounted) return;
+    if (success) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setBool('has_completed_onboarding', true);
+        
+        if (!mounted) return;
+        await context.read<ProfileProvider>().refresh();
+        if (!mounted) return;
+        context.read<MissionProvider>().loadMissions();
+        Navigator.pushReplacement(
+          context,
+          MaterialPageRoute(builder: (_) => const TataUtama()),
+        );
+    } else if (authProvider.errorMessage.isNotEmpty) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(authProvider.errorMessage),
+            backgroundColor: Colors.red,
+          ),
+        );
+        authProvider.clearError();
     }
   }
 
@@ -353,28 +421,7 @@ class _LoginScreenState extends State<LoginScreen>
                                     child: _SocialButton(
                                       label: 'Google',
                                       iconAsset: AppAssets.googleIcon,
-                                      onPressed: () {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              t
-                                                  .auth
-                                                  .messages
-                                                  .socialLoginComingSoon,
-                                              style: const TextStyle(
-                                                fontFamily: 'Poppins',
-                                              ),
-                                            ),
-                                            behavior: SnackBarBehavior.floating,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                          ),
-                                        );
-                                      },
+                                      onPressed: context.watch<AuthProvider>().isLoading ? () {} : _loginWithGoogle,
                                     ),
                                   ),
                                   SizedBox(width: 12),
@@ -382,28 +429,7 @@ class _LoginScreenState extends State<LoginScreen>
                                     child: _SocialButton(
                                       label: 'Apple',
                                       iconAsset: AppAssets.appleIcon,
-                                      onPressed: () {
-                                        ScaffoldMessenger.of(
-                                          context,
-                                        ).showSnackBar(
-                                          SnackBar(
-                                            content: Text(
-                                              t
-                                                  .auth
-                                                  .messages
-                                                  .socialLoginComingSoon,
-                                              style: const TextStyle(
-                                                fontFamily: 'Poppins',
-                                              ),
-                                            ),
-                                            behavior: SnackBarBehavior.floating,
-                                            shape: RoundedRectangleBorder(
-                                              borderRadius:
-                                                  BorderRadius.circular(12),
-                                            ),
-                                          ),
-                                        );
-                                      },
+                                      onPressed: context.watch<AuthProvider>().isLoading ? () {} : _loginWithApple,
                                     ),
                                   ),
                                 ],

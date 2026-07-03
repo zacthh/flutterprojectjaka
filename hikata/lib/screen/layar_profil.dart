@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:ppkd_b6/database/database_helper.dart';
+import 'package:ppkd_b6/services/firebase_data_service.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/providers/profile_provider.dart';
+import 'package:ppkd_b6/providers/auth_provider.dart';
+import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:ppkd_b6/screen/about/about_app_screen.dart';
 import 'package:ppkd_b6/screen/layar_pengalaman.dart';
 import 'package:ppkd_b6/screen/masuk.dart';
@@ -402,7 +404,10 @@ class _LayarProfilState extends State<LayarProfil> {
             onPressed: () async {
               final navigator = Navigator.of(context, rootNavigator: true);
               final profileProv = context.read<ProfileProvider>();
+              final authProv = context.read<AuthProvider>();
               Navigator.pop(context);
+              
+              await authProv.logout();
               final prefs = await SharedPreferences.getInstance();
               await prefs.clear();
               profileProv.clear();
@@ -469,15 +474,24 @@ class _LayarProfilState extends State<LayarProfil> {
               final navigator = Navigator.of(context, rootNavigator: true);
               final messenger = ScaffoldMessenger.of(context);
               final profileProv = context.read<ProfileProvider>();
+              final authProv = context.read<AuthProvider>();
               final errorStr = Translations.of(context).common.error;
               Navigator.pop(context);
               final userId = await ProgressService.getActiveUserId();
               if (userId != null) {
-                final success = await DatabaseHelper.instance.deleteUser(userId);
-                if (success) {
+                final success = await FirebaseDataService.instance.deleteUser(userId);
+                 if (success) {
                   final prefs = await SharedPreferences.getInstance();
                   await prefs.clear();
                   profileProv.clear();
+                  
+                  // Try to delete Firebase Auth user, fallback to simple logout if fails (requires recent login)
+                  try {
+                    await FirebaseAuth.instance.currentUser?.delete();
+                  } catch (_) {
+                    await authProv.logout();
+                  }
+                  
                   navigator.pushAndRemoveUntil(
                     MaterialPageRoute(builder: (_) => const LoginScreen()),
                     (route) => false,

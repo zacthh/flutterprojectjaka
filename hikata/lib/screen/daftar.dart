@@ -1,9 +1,9 @@
 import 'package:flutter/material.dart';
-import 'package:ppkd_b6/database/database_helper.dart';
 import 'package:ppkd_b6/widgets/common/tombol_gradient.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/theme/tema_aplikasi.dart';
-
+import 'package:ppkd_b6/providers/auth_provider.dart';
+import 'package:provider/provider.dart';
 import 'masuk.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -62,20 +62,18 @@ class _RegisterScreenState extends State<RegisterScreen>
       final String email = emailController.text.trim();
       final String password = passwordController.text;
 
-      final int userId = await DatabaseHelper.instance.registerUser(
-        name,
-        email,
-        password,
-      );
+      final authProvider = context.read<AuthProvider>();
+      final bool success = await authProvider.register(name, email, password);
 
       if (!mounted) return;
 
-      if (userId == -1) {
-        // Email already registered
+      if (!success) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              Translations.of(context).auth.messages.emailAlreadyExists,
+              authProvider.errorMessage.isNotEmpty
+                  ? authProvider.errorMessage
+                  : Translations.of(context).auth.messages.emailAlreadyExists,
               style: TextStyle(fontFamily: 'Poppins'),
             ),
             backgroundColor: Colors.red,
@@ -85,6 +83,7 @@ class _RegisterScreenState extends State<RegisterScreen>
             ),
           ),
         );
+        authProvider.clearError();
       } else {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
@@ -99,8 +98,6 @@ class _RegisterScreenState extends State<RegisterScreen>
             ),
           ),
         );
-        // Give the success SnackBar a moment to be seen before replacing this
-        // route (pushReplacement tears down this Scaffold's messenger).
         await Future.delayed(const Duration(milliseconds: 900));
         if (!mounted) return;
         Navigator.pushReplacement(

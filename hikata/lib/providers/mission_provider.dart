@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ppkd_b6/database/database_helper.dart';
+import 'package:ppkd_b6/services/firebase_data_service.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/services/layanan_progres.dart';
 
@@ -58,7 +58,7 @@ class MissionProvider with ChangeNotifier {
       return;
     }
 
-    final dbHelper = DatabaseHelper.instance;
+    final dbHelper = FirebaseDataService.instance;
     final now = DateTime.now();
     final todayStr =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
@@ -143,7 +143,7 @@ class MissionProvider with ChangeNotifier {
     final todayStr =
         '${now.year}-${now.month.toString().padLeft(2, '0')}-${now.day.toString().padLeft(2, '0')}';
 
-    final result = await DatabaseHelper.instance.claimMission(
+    final result = await FirebaseDataService.instance.claimMission(
       userId,
       todayStr,
       missionId,

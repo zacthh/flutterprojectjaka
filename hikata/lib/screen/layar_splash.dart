@@ -5,9 +5,9 @@ import 'package:ppkd_b6/screen/tata_utama.dart';
 import 'package:ppkd_b6/theme/aset_aplikasi.dart';
 import 'package:ppkd_b6/theme/tema_aplikasi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-
 import 'masuk.dart';
 import 'package:ppkd_b6/screen/pengenalan/pilih_bahasa.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class SplashScreen extends StatefulWidget {
   const SplashScreen({super.key});
@@ -46,11 +46,11 @@ class _SplashScreenState extends State<SplashScreen>
     _navTimer = Timer(Duration(seconds: 4), () async {
       if (mounted) {
         final prefs = await SharedPreferences.getInstance();
-        final userId = prefs.getInt('active_user_id');
         final bool onboardingDone = prefs.getBool('has_completed_onboarding') ?? false;
+        final currentUser = FirebaseAuth.instance.currentUser;
         
         Widget nextScreen;
-        if (userId != null) {
+        if (currentUser != null) {
           nextScreen = TataUtama();
         } else if (onboardingDone) {
           nextScreen = LoginScreen();

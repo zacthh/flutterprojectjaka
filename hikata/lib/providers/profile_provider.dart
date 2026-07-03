@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import 'package:ppkd_b6/database/database_helper.dart';
+import 'package:ppkd_b6/services/firebase_data_service.dart';
 import 'package:ppkd_b6/services/layanan_progres.dart';
 
 import 'package:ppkd_b6/gen/strings.g.dart';
@@ -69,7 +69,7 @@ class ProfileProvider with ChangeNotifier {
       return;
     }
 
-    final dbHelper = DatabaseHelper.instance;
+    final dbHelper = FirebaseDataService.instance;
     final user = await dbHelper.getUser(userId);
     final streak = await dbHelper.getStreak(userId);
     final stats = await dbHelper.getQuizStats(userId);
@@ -121,7 +121,7 @@ class ProfileProvider with ChangeNotifier {
   Future<void> updateAvatar(String newAvatar) async {
     final userId = await ProgressService.getActiveUserId();
     if (userId != null) {
-      await DatabaseHelper.instance.updateAvatar(userId, newAvatar);
+      await FirebaseDataService.instance.updateAvatar(userId, newAvatar);
       avatar = newAvatar;
       notifyListeners();
     }
@@ -154,8 +154,8 @@ class ProfileProvider with ChangeNotifier {
     // Only advance in-memory state after we know the user is valid, so a null
     // userId can't leave scriptGuideLevel permanently ahead of the DB.
     final nextLevel = scriptGuideLevel + 1;
-    await DatabaseHelper.instance.updateScriptGuideLevel(userId, nextLevel);
-    await DatabaseHelper.instance.addXp(userId, 20);
+    await FirebaseDataService.instance.updateScriptGuideLevel(userId, nextLevel);
+    await FirebaseDataService.instance.addXp(userId, 20);
     // loadProfileData() reloads scriptGuideLevel/xp/level from DB and notifies.
     await loadProfileData();
   }

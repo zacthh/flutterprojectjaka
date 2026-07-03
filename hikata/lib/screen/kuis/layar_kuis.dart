@@ -383,9 +383,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
               Widget? trailingIcon;
 
               if (showCorrect) {
-                textColor = isDark
-                    ? const Color(0xFF81C784)
-                    : const Color(0xFF1B5E20);
+                textColor = isDark ? Color(0xFF81C784) : Color(0xFF1B5E20);
                 trailingIcon = const Icon(
                   Icons.check_circle_rounded,
                   color: Colors.green,

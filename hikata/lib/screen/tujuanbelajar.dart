@@ -5,6 +5,7 @@ import 'package:ppkd_b6/theme/tema_aplikasi.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ppkd_b6/screen/masuk.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class ReasonResultScreen extends StatefulWidget {
   final String reason;
@@ -344,8 +345,8 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                         navigator.pop(); // returns to setting/profile
                         navigator.pop();
                       } else {
-                        final userId = prefs.getInt('active_user_id');
-                        if (userId != null) {
+                        final currentUser = FirebaseAuth.instance.currentUser;
+                        if (currentUser != null) {
                           navigator.pushReplacement(
                             MaterialPageRoute(builder: (_) => const TataUtama()),
                           );

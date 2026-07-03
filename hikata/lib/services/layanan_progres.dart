@@ -1,14 +1,13 @@
-import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/data_hiragana.dart';
 import '../data/data_katakana.dart';
-import '../database/database_helper.dart';
 import '../models/model_progres.dart';
+import 'firebase_data_service.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 
 class ProgressService {
-  static Future<int?> getActiveUserId() async {
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getInt('active_user_id');
+  static Future<String?> getActiveUserId() async {
+    return FirebaseAuth.instance.currentUser?.uid;
   }
 
   static Future<AppProgressModel> getProgress() async {
@@ -23,7 +22,7 @@ class ProgressService {
         dailyStreak: 0,
       );
     }
-    final dbHelper = DatabaseHelper.instance;
+    final dbHelper = FirebaseDataService.instance;
     final progressMap = await dbHelper.getProgress(userId);
     final stats = await dbHelper.getQuizStats(userId);
     final streak = await getAndUpdateStreak();
@@ -48,7 +47,7 @@ class ProgressService {
     if (levelIndex == 0) return true;
     final userId = await getActiveUserId();
     if (userId == null) return false;
-    final progressMap = await DatabaseHelper.instance.getProgress(userId);
+    final progressMap = await FirebaseDataService.instance.getProgress(userId);
     if (mode == 'hiragana') {
       final unlocked = (progressMap?['hiragana_level'] as int?) ?? 1;
       return levelIndex < unlocked;
@@ -66,7 +65,7 @@ class ProgressService {
   }) async {
     final userId = await getActiveUserId();
     if (userId == null) return false;
-    final dbHelper = DatabaseHelper.instance;
+    final dbHelper = FirebaseDataService.instance;
     await dbHelper.insertQuizHistory(userId, mode, score, total);
     await getAndUpdateStreak(forceActivity: true);
     final double pct = total > 0 ? (score / total) : 0.0;
@@ -76,7 +75,7 @@ class ProgressService {
     if (passed) {
       xpToAdd += 10;
     }
-    await DatabaseHelper.instance.addXp(userId, xpToAdd);
+    await FirebaseDataService.instance.addXp(userId, xpToAdd);
 
     if (passed && levelIndex != null) {
       final progressMap = await dbHelper.getProgress(userId);
@@ -85,7 +84,11 @@ class ProgressService {
           : ((progressMap?['katakana_level'] as int?) ?? 1);
 
       if (levelIndex + 1 == currentUnlocked) {
-        await dbHelper.unlockLevel(userId, mode, currentUnlocked + 1);
+        final nextH = mode == 'hiragana' ? currentUnlocked + 1 : ((progressMap?['hiragana_level'] as int?) ?? 1);
+        final nextK = mode == 'katakana' ? currentUnlocked + 1 : ((progressMap?['katakana_level'] as int?) ?? 1);
+        final hPct = (progressMap?['hiragana_percent'] as num?)?.toDouble() ?? 0.0;
+        final kPct = (progressMap?['katakana_percent'] as num?)?.toDouble() ?? 0.0;
+        await dbHelper.updateProgress(userId, hPct, kPct, nextH, nextK);
         return true;
       }
     }
@@ -95,7 +98,7 @@ class ProgressService {
   static Future<int> getAndUpdateStreak({bool forceActivity = false}) async {
     final userId = await getActiveUserId();
     if (userId == null) return 0;
-    final dbHelper = DatabaseHelper.instance;
+    final dbHelper = FirebaseDataService.instance;
     final today = DateTime.now();
     final todayStr = "${today.year}-${today.month.pad}-${today.day.pad}";
     final streakData = await dbHelper.getStreak(userId);
@@ -162,10 +165,10 @@ class ProgressService {
   static Future<void> markCharacterAsLearned(String character) async {
     final userId = await getActiveUserId();
     if (userId != null) {
-      final result = await DatabaseHelper.instance.markCharacterAsLearned(userId, character);
+      final result = await FirebaseDataService.instance.markCharacterAsLearned(userId, character);
       if (result > 0) {
         // Recalculate percent and update
-        final learnedChars = await DatabaseHelper.instance.getLearnedCharacters(userId);
+        final learnedChars = await FirebaseDataService.instance.getLearnedCharacters(userId);
         
         // Count hiragana
         final allHiragana = HiraganaData.allTableChars.map((e) => e.character).toSet();
@@ -177,12 +180,12 @@ class ProgressService {
         int kCount = learnedChars.where((c) => allKatakana.contains(c)).length;
         double kPct = (kCount / allKatakana.length).clamp(0.0, 1.0);
         
-        final progress = await DatabaseHelper.instance.getProgress(userId);
+        final progress = await FirebaseDataService.instance.getProgress(userId);
         final hLevel = (progress?['hiragana_level'] as int?) ?? 1;
         final kLevel = (progress?['katakana_level'] as int?) ?? 1;
         
-        await DatabaseHelper.instance.updateProgress(userId, hPct, kPct, hLevel, kLevel);
-        await DatabaseHelper.instance.addXp(userId, 5); // +5 per char? Flashcard complete is handled elsewhere
+        await FirebaseDataService.instance.updateProgress(userId, hPct, kPct, hLevel, kLevel);
+        await FirebaseDataService.instance.addXp(userId, 5); // +5 per char? Flashcard complete is handled elsewhere
       }
     }
   }
@@ -190,7 +193,7 @@ class ProgressService {
   static Future<List<String>> getLearnedCharacters() async {
     final userId = await getActiveUserId();
     if (userId != null) {
-      return await DatabaseHelper.instance.getLearnedCharacters(userId);
+      return await FirebaseDataService.instance.getLearnedCharacters(userId);
     }
     return [];
   }
@@ -198,7 +201,7 @@ class ProgressService {
   static Future<bool> isCharacterLearned(String character) async {
     final userId = await getActiveUserId();
     if (userId != null) {
-      return await DatabaseHelper.instance.isCharacterLearned(
+      return await FirebaseDataService.instance.isCharacterLearned(
         userId,
         character,
       );
