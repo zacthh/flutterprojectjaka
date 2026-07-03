@@ -4,13 +4,9 @@ import 'package:flutter/material.dart';
 /// Dipakai di alur onboarding (pilih bahasa, alasan/beranda, tujuan belajar).
 class TombolLanjut extends StatefulWidget {
   final String label;
-  final VoidCallback onPressed;
+  final VoidCallback? onPressed;
 
-  const TombolLanjut({
-    super.key,
-    required this.label,
-    required this.onPressed,
-  });
+  const TombolLanjut({super.key, required this.label, this.onPressed});
 
   @override
   State<TombolLanjut> createState() => _TombolLanjutState();
@@ -42,32 +38,38 @@ class _TombolLanjutState extends State<TombolLanjut>
 
   @override
   Widget build(BuildContext context) {
+    final bool isDisabled = widget.onPressed == null;
     return ScaleTransition(
       scale: _scale,
       child: GestureDetector(
-        onTapDown: (_) => _ctrl.forward(),
-        onTapUp: (_) {
-          _ctrl.reverse();
-          widget.onPressed();
-        },
-        onTapCancel: () => _ctrl.reverse(),
-        child: Container(
-          width: double.infinity,
-          height: 52,
-          decoration: BoxDecoration(
-            color: Colors.white.withValues(alpha: 0.15),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
-          ),
-          child: Center(
-            child: Text(
-              widget.label.toUpperCase(),
-              style: const TextStyle(
-                fontFamily: 'Poppins',
-                fontSize: 14,
-                fontWeight: FontWeight.bold,
-                color: Colors.white,
-                letterSpacing: 1.2,
+        onTapDown: isDisabled ? null : (_) => _ctrl.forward(),
+        onTapUp: isDisabled
+            ? null
+            : (_) {
+                _ctrl.reverse();
+                widget.onPressed?.call();
+              },
+        onTapCancel: isDisabled ? null : () => _ctrl.reverse(),
+        child: Opacity(
+          opacity: isDisabled ? 0.5 : 1.0,
+          child: Container(
+            width: double.infinity,
+            height: 52,
+            decoration: BoxDecoration(
+              color: Colors.white.withValues(alpha: 0.15),
+              borderRadius: BorderRadius.circular(16),
+              border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+            ),
+            child: Center(
+              child: Text(
+                widget.label.toUpperCase(),
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 14,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                  letterSpacing: 1.2,
+                ),
               ),
             ),
           ),

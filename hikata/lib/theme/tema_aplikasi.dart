@@ -39,12 +39,7 @@ class HiKataColors extends ThemeExtension<HiKataColors> {
   });
 
   static const light = HiKataColors(
-    backgroundGradient: LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [Color(0xFF1B5E20), Color(0xFF2E7D32), Color(0xFF43A047)],
-      stops: [0.0, 0.5, 1.0],
-    ),
+    backgroundGradient: AppColors.backgroundGradient,
     cardBackground: Color(0xFFFFFFFF),
     textPrimary: Color(0xFF1B5E20),
     textMuted: Color(0xFF78909C),
@@ -180,7 +175,7 @@ class AppThemes {
 
 class AppColors {
   // Primary Greens
-  static const Color primaryGreen = Color(0xFF2E7D32);
+  static const Color primaryGreen = Color(0xFF2E9E5B);
   static const Color secondaryGreen = Color(0xFF43A047);
   static const Color lightBackground = Color(0xFFE8F5E9);
   static const Color softMint = Color(0xFFC8E6C9);
@@ -194,8 +189,8 @@ class AppColors {
   static const LinearGradient backgroundGradient = LinearGradient(
     begin: Alignment.topLeft,
     end: Alignment.bottomRight,
-    colors: [Color(0xFF1B5E20), Color(0xFF2E7D32), Color(0xFF43A047)],
-    stops: [0.0, 0.5, 1.0],
+    colors: [Color(0xFF2E9E5B), Color(0xFF2E9E5B)],
+    stops: [0.0, 1.0],
   );
 
   static LinearGradient cardGradient = LinearGradient(
@@ -207,7 +202,7 @@ class AppColors {
   static LinearGradient buttonGradient = LinearGradient(
     begin: Alignment.centerLeft,
     end: Alignment.centerRight,
-    colors: [Color(0xFF2E7D32), Color(0xFF43A047)],
+    colors: [Color(0xFF2E9E5B), Color(0xFF2E9E5B)],
   );
 
   // Text Colors

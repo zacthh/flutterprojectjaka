@@ -85,6 +85,29 @@ class QuizData {
     return _generateQuizHelper('Mixed', count, isListening);
   }
 
+  /// Quiz Latihan Cepat: hanya dari huruf yang sudah dipelajari user.
+  /// [learnedCharsRaw] adalah list karakter (あ, い, ア, etc) dari DB.
+  static List<QuizQuestion> generateLearnedQuiz({
+    required List<String> learnedCharsRaw,
+    int count = 10,
+    bool isListening = false,
+  }) {
+    // Cari JapaneseCharacter yang match dengan huruf yang sudah dipelajari
+    final pool = allTableCharacters
+        .where((c) => learnedCharsRaw.contains(c.character))
+        .toList();
+
+    if (pool.isEmpty) return [];
+
+    final selected = (List<JapaneseCharacter>.from(pool)..shuffle())
+        .take(count)
+        .toList();
+
+    // Untuk opsi salah, gunakan semua pool yang diketahui user
+    // (lebih fair — tidak pakai huruf yang belum dipelajari)
+    return _buildQuestions(selected, pool, 'Mixed', isListening);
+  }
+
   static List<QuizQuestion> _buildQuestions(
     List<JapaneseCharacter> selected,
     List<JapaneseCharacter> pool,

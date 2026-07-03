@@ -10,10 +10,7 @@ import 'package:provider/provider.dart';
 class MisiHariIniWidget extends StatelessWidget {
   final VoidCallback onMissionProgressChanged;
 
-  const MisiHariIniWidget({
-    super.key,
-    required this.onMissionProgressChanged,
-  });
+  const MisiHariIniWidget({super.key, required this.onMissionProgressChanged});
 
   @override
   Widget build(BuildContext context) {
@@ -45,18 +42,20 @@ class MisiHariIniWidget extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        Column(
-          children: missions
-              .map(
-                (m) => Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: MisiCard(
-                    mission: m,
-                    onMissionProgressChanged: onMissionProgressChanged,
-                  ),
-                ),
-              )
-              .toList(),
+        SizedBox(
+          height: 120,
+          child: ListView.separated(
+            scrollDirection: Axis.horizontal,
+            itemCount: missions.length,
+            separatorBuilder: (_, _) => const SizedBox(width: 10),
+            itemBuilder: (_, i) => SizedBox(
+              width: 210,
+              child: MisiCard(
+                mission: missions[i],
+                onMissionProgressChanged: onMissionProgressChanged,
+              ),
+            ),
+          ),
         ),
       ],
     );
@@ -81,9 +80,16 @@ class MisiCard extends StatelessWidget {
     final bool isCompleted = mission.isCompleted;
     final bool isClaimed = mission.isClaimed;
     final double progress = mission.progress;
-    final String title = mission.title;
     final int xp = mission.xp;
     final IconData icon = mission.icon;
+
+    // Terjemahkan judul langsung dari context agar ikuti bahasa aktif
+    final String title = switch (mission.id) {
+      'lesson'    => context.t.missions.lesson,
+      'quiz_mixed' => context.t.missions.quizMixed,
+      'streak'    => context.t.missions.streak,
+      _           => mission.title,
+    };
 
     return GestureDetector(
       onTap: () async {
@@ -171,7 +177,7 @@ class MisiCard extends StatelessWidget {
         }
       },
       child: Container(
-        padding: const EdgeInsets.all(16),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: isDark ? colors.cardBackground : AppColors.fieldFill,
           borderRadius: BorderRadius.circular(16),
@@ -189,179 +195,161 @@ class MisiCard extends StatelessWidget {
             ),
           ],
         ),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            // Icon Container
-            Container(
-              padding: const EdgeInsets.all(10),
-              decoration: BoxDecoration(
-                color: isCompleted
-                    ? const Color(0xFF2E9E5B).withValues(alpha: 0.15)
-                    : (isDark
-                          ? colors.divider
-                          : AppColors.primaryGreen.withValues(alpha: 0.1)),
-                shape: BoxShape.circle,
-              ),
-              child: Icon(
-                icon,
-                size: 20,
-                color: isCompleted
-                    ? const Color(0xFF2E9E5B)
-                    : (isDark
-                          ? colors.textMuted
-                          : AppColors.primaryGreen.withValues(alpha: 0.6)),
-              ),
-            ),
-            const SizedBox(width: 14),
-            // Content
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    crossAxisAlignment: CrossAxisAlignment.start,
+            // Baris atas: icon + XP badge
+            Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Container(
+                  padding: const EdgeInsets.all(8),
+                  decoration: BoxDecoration(
+                    color: isCompleted
+                        ? const Color(0xFF2E9E5B).withValues(alpha: 0.15)
+                        : (isDark
+                              ? colors.divider
+                              : AppColors.primaryGreen.withValues(alpha: 0.1)),
+                    shape: BoxShape.circle,
+                  ),
+                  child: Icon(
+                    icon,
+                    size: 18,
+                    color: isCompleted
+                        ? const Color(0xFF2E9E5B)
+                        : (isDark
+                              ? colors.textMuted
+                              : AppColors.primaryGreen.withValues(alpha: 0.6)),
+                  ),
+                ),
+                // XP / Klaim badge
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 7,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: isClaimed
+                        ? (isDark
+                              ? colors.divider
+                              : AppColors.primaryGreen.withValues(alpha: 0.1))
+                        : isCompleted
+                        ? (isDark
+                              ? const Color(0xFF4A3E1B)
+                              : const Color(0xFFE9A825).withValues(alpha: 0.15))
+                        : (isDark
+                              ? colors.divider
+                              : AppColors.primaryGreen.withValues(alpha: 0.1)),
+                    borderRadius: BorderRadius.circular(8),
+                  ),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Expanded(
-                        child: Text(
-                          title,
-                          style: TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 13,
-                            fontWeight: FontWeight.w700,
-                            color: isCompleted
-                                ? (isDark
-                                      ? colors.textPrimary
-                                      : AppColors.textPrimary)
-                                : (isDark
-                                      ? colors.textMuted
-                                      : AppColors.textPrimary.withValues(
-                                          alpha: 0.8,
-                                        )),
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
+                      if (!isClaimed)
+                        Icon(
+                          Icons.star_rounded,
+                          size: 11,
+                          color: isCompleted
+                              ? const Color(0xFFE9A825)
+                              : (isDark
+                                    ? Colors.grey.shade500
+                                    : AppColors.primaryGreen.withValues(
+                                        alpha: 0.6,
+                                      )),
                         ),
-                      ),
-                      const SizedBox(width: 8),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 8,
-                          vertical: 4,
-                        ),
-                        decoration: BoxDecoration(
+                      if (!isClaimed) const SizedBox(width: 3),
+                      Text(
+                        isClaimed ? context.t.home.claimed : '+$xp XP',
+                        style: TextStyle(
+                          fontFamily: 'Poppins',
                           color: isClaimed
                               ? (isDark
-                                    ? colors.divider
+                                    ? Colors.grey.shade500
                                     : AppColors.primaryGreen.withValues(
-                                        alpha: 0.1,
+                                        alpha: 0.5,
                                       ))
-                              : isCompleted
-                              ? (isDark
-                                    ? const Color(0xFF4A3E1B)
-                                    : const Color(
-                                        0xFFE9A825,
-                                      ).withValues(alpha: 0.15))
-                              : (isDark
-                                    ? colors.divider
-                                    : AppColors.primaryGreen.withValues(
-                                        alpha: 0.1,
-                                      )),
-                          borderRadius: BorderRadius.circular(8),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            if (!isClaimed)
-                              Icon(
-                                Icons.star_rounded,
-                                size: 12,
-                                color: isCompleted
+                              : (isCompleted
                                     ? const Color(0xFFE9A825)
                                     : (isDark
-                                          ? Colors.grey.shade500
-                                          : AppColors.primaryGreen.withValues(
-                                              alpha: 0.6,
-                                            )),
-                              ),
-                            if (!isClaimed) const SizedBox(width: 4),
-                            Text(
-                              isClaimed ? context.t.home.claimed : '+$xp XP',
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                color: isClaimed
-                                    ? (isDark
-                                          ? Colors.grey.shade500
-                                          : AppColors.primaryGreen.withValues(
-                                              alpha: 0.5,
-                                            ))
-                                    : (isCompleted
-                                          ? const Color(0xFFE9A825)
-                                          : (isDark
-                                                ? Colors.grey.shade600
-                                                : AppColors.primaryGreen)),
-                                fontWeight: FontWeight.bold,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ],
+                                          ? Colors.grey.shade600
+                                          : AppColors.primaryGreen)),
+                          fontWeight: FontWeight.bold,
+                          fontSize: 10,
                         ),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: LinearProgressIndicator(
-                            value: progress,
-                            backgroundColor: isDark
-                                ? colors.progressTrack
-                                : Colors.grey.shade200,
-                            valueColor: AlwaysStoppedAnimation<Color>(
-                              isCompleted
-                                  ? const Color(0xFF2E9E5B)
-                                  : Colors.blue.shade400,
-                            ),
-                            minHeight: 6,
-                          ),
-                        ),
+                ),
+              ],
+            ),
+
+            // Judul misi
+            Text(
+              title,
+              style: TextStyle(
+                fontFamily: 'Poppins',
+                fontSize: 12,
+                fontWeight: FontWeight.w700,
+                color: isCompleted
+                    ? (isDark ? colors.textPrimary : AppColors.textPrimary)
+                    : (isDark
+                          ? colors.textMuted
+                          : AppColors.textPrimary.withValues(alpha: 0.8)),
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+
+            // Progress bar + klaim
+            Row(
+              children: [
+                Expanded(
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(10),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      backgroundColor: isDark
+                          ? colors.progressTrack
+                          : Colors.grey.shade200,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        isCompleted
+                            ? const Color(0xFF2E9E5B)
+                            : Colors.blue.shade400,
                       ),
-                      if (isCompleted && !isClaimed) ...[
-                        const SizedBox(width: 10),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFF2E9E5B),
-                            borderRadius: BorderRadius.circular(4),
-                          ),
-                          child: Text(
-                            context.t.home.claim,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 9,
-                              fontWeight: FontWeight.bold,
-                            ),
-                          ),
-                        ),
-                      ] else if (isClaimed) ...[
-                        const SizedBox(width: 10),
-                        const Icon(
-                          Icons.check_circle_rounded,
-                          color: Color(0xFF2E9E5B),
-                          size: 16,
-                        ),
-                      ],
-                    ],
+                      minHeight: 5,
+                    ),
+                  ),
+                ),
+                if (isCompleted && !isClaimed) ...[
+                  const SizedBox(width: 8),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 6,
+                      vertical: 2,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFF2E9E5B),
+                      borderRadius: BorderRadius.circular(4),
+                    ),
+                    child: Text(
+                      context.t.home.claim,
+                      style: const TextStyle(
+                        color: Colors.white,
+                        fontSize: 9,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                  ),
+                ] else if (isClaimed) ...[
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.check_circle_rounded,
+                    color: Color(0xFF2E9E5B),
+                    size: 14,
                   ),
                 ],
-              ),
+              ],
             ),
           ],
         ),

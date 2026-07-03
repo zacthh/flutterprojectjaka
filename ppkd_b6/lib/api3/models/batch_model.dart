@@ -5,9 +5,14 @@ class BatchModel {
   BatchModel({required this.id, required this.name});
 
   factory BatchModel.fromJson(Map<String, dynamic> json) {
-    return BatchModel(
-      id: json['id'],
-      name: json['name'] ?? 'Batch ${json['id']}',
-    );
+    final id =
+        json['id'] is int ? json['id'] as int : int.tryParse('${json['id']}') ?? 0;
+    final batchKe = json['batch_ke']?.toString();
+    final name =
+        json['name']?.toString() ??
+        (batchKe != null && batchKe.isNotEmpty
+            ? 'Batch $batchKe'
+            : 'Batch $id');
+    return BatchModel(id: id, name: name);
   }
 }

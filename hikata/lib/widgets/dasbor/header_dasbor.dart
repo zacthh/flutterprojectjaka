@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
+import 'package:ppkd_b6/theme/tema_aplikasi.dart';
 import 'package:ppkd_b6/providers/profile_provider.dart';
 
 class HeaderDasbor extends StatelessWidget {
@@ -29,7 +30,7 @@ class HeaderDasbor extends StatelessWidget {
         bottom: 24,
       ),
       decoration: const BoxDecoration(
-        color: Color(0xFF2E9E5B),
+        color: AppColors.primaryGreen,
         borderRadius: BorderRadius.only(
           bottomLeft: Radius.circular(30),
           bottomRight: Radius.circular(30),
@@ -75,7 +76,6 @@ class HeaderDasbor extends StatelessWidget {
             children: [
               _buildStatPill('🔥', t.days(count: profile.currentStreak)),
               _buildStatPill('✨', t.xp(count: profile.totalXP)),
-              _buildStatPill(profile.rankIcon, profile.rankName),
             ],
           ),
         ],

@@ -18,7 +18,7 @@ class ReasonResultScreen extends StatefulWidget {
 
 class _ReasonResultScreenState extends State<ReasonResultScreen>
     with SingleTickerProviderStateMixin {
-  int _selectedGoalIndex = 1; // Default to "Biasa (10 menit/hari)"
+  int _selectedGoalIndex = -1; // Default to unselected
 
   List<Map<String, String>> dailyGoals(BuildContext context) => [
     {
@@ -333,7 +333,7 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                   opacity: _fadeAnim,
                   child: TombolLanjut(
                     label: context.t.goals.startLearning,
-                    onPressed: () async {
+                    onPressed: _selectedGoalIndex == -1 ? null : () async {
                       final navigator = Navigator.of(context);
                       final prefs = await SharedPreferences.getInstance();
                       await prefs.setString('selected_reason', widget.reason);

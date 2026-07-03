@@ -1,7 +1,14 @@
-import 'package:flutter/material.dart';
+import 'dart:ui';
 
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import '../services/local_storage_service.dart';
+import '../theme/app_theme.dart';
+import 'attendance_history_screen.dart';
+import 'dashboard_screen.dart';
+import 'leave_screen.dart';
 import 'profile_screen.dart';
-import 'users_screen.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -12,73 +19,143 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   int _currentIndex = 0;
-  final List<Widget> _screens = [UsersScreen(), ProfileScreen()];
+  String _currentLanguage = 'id';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadLanguage();
+  }
+
+  Future<void> _loadLanguage() async {
+    final lang = await LocalStorageService.getLanguage();
+    setState(() {
+      _currentLanguage = lang;
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.grey.shade50,
-      appBar: AppBar(
-        title: Text(
-          'PPKD B6',
-          style: TextStyle(fontWeight: FontWeight.w800, letterSpacing: 1.2),
-        ),
-        elevation: 0,
-        centerTitle: true,
-        flexibleSpace: Container(
-          decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF1E3C72), Color(0xFF2A5298)],
-            ),
-          ),
-        ),
-        foregroundColor: Colors.white,
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+
+    // Set system navigation bar to be fully transparent for a premium look
+    SystemChrome.setSystemUIOverlayStyle(
+      SystemUiOverlayStyle(
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarDividerColor: Colors.transparent,
+        systemNavigationBarIconBrightness: isDark
+            ? Brightness.light
+            : Brightness.dark,
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: isDark ? Brightness.light : Brightness.dark,
       ),
-      body: _screens[_currentIndex],
-      bottomNavigationBar: Container(
-        decoration: BoxDecoration(
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black12,
-              blurRadius: 15,
-              offset: Offset(0, -5),
-            ),
-          ],
+    );
+
+    final lang = _currentLanguage;
+    final titles = [
+      'Home',
+      lang == 'id' ? 'Izin' : 'Leave',
+      lang == 'id' ? 'Statistik' : 'Statistics',
+      lang == 'id' ? 'Profil' : 'Profile',
+    ];
+    final themeKey = isDark ? 'dark' : 'light';
+    final screens = [
+      DashboardScreen(
+        key: ValueKey('dashboard_$themeKey'),
+        languageCode: lang,
+        onProfileTap: () => setState(() => _currentIndex = 3),
+      ),
+      LeaveScreen(key: ValueKey('leave_$themeKey'), languageCode: lang),
+      AttendanceHistoryScreen(
+        key: ValueKey('history_$themeKey'),
+        languageCode: lang,
+      ),
+      ProfileScreen(
+        key: ValueKey('profile_$themeKey'),
+        languageCode: lang,
+        onLanguageChanged: _loadLanguage,
+      ),
+    ];
+
+    return Scaffold(
+      extendBody: true,
+      extendBodyBehindAppBar: true,
+      backgroundColor: Colors.transparent,
+      appBar: null,
+      body: GlassBackground(
+        child: SafeArea(
+          bottom: false,
+          child: IndexedStack(index: _currentIndex, children: screens),
         ),
-        child: ClipRRect(
-          borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
-          child: BottomNavigationBar(
-            currentIndex: _currentIndex,
-            selectedItemColor: Color(0xFF1E3C72),
-            unselectedItemColor: Colors.grey.shade400,
-            backgroundColor: Colors.white,
-            elevation: 0,
-            type: BottomNavigationBarType.fixed,
-            selectedLabelStyle: TextStyle(fontWeight: FontWeight.bold),
-            onTap: (index) {
-              setState(() {
-                _currentIndex = index;
-              });
-            },
-            items: [
-              BottomNavigationBarItem(
-                icon: Icon(Icons.school_outlined),
-                activeIcon: Icon(Icons.school),
-                label: 'Pelatihan',
+      ),
+      bottomNavigationBar: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 12),
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(30),
+            child: BackdropFilter(
+              filter: ImageFilter.blur(sigmaX: 16, sigmaY: 16),
+              child: Container(
+                decoration: BoxDecoration(
+                  color: isDark
+                      ? Colors.black.withValues(alpha: 0.4)
+                      : Colors.white.withValues(alpha: 0.65),
+                  borderRadius: BorderRadius.circular(30),
+                  border: Border.all(
+                    color: isDark
+                        ? Colors.white.withValues(alpha: 0.15)
+                        : Colors.black.withValues(alpha: 0.08),
+                    width: 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(
+                        alpha: isDark ? 0.3 : 0.08,
+                      ),
+                      blurRadius: 20,
+                      offset: const Offset(0, 8),
+                    ),
+                  ],
+                ),
+                child: BottomNavigationBar(
+                  backgroundColor: Colors.transparent,
+                  elevation: 0,
+                  type: BottomNavigationBarType.fixed,
+                  selectedItemColor: isDark
+                      ? Colors.white
+                      : const Color(0xFF6366F1),
+                  unselectedItemColor: isDark
+                      ? Colors.white.withValues(alpha: 0.4)
+                      : const Color(0xFF0F172A).withValues(alpha: 0.4),
+                  currentIndex: _currentIndex,
+                  onTap: (index) {
+                    setState(() => _currentIndex = index);
+                  },
+                  items: [
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.dashboard_outlined),
+                      activeIcon: const Icon(Icons.dashboard),
+                      label: titles[0],
+                    ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.description_outlined),
+                      activeIcon: const Icon(Icons.description),
+                      label: titles[1],
+                    ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.history_outlined),
+                      activeIcon: const Icon(Icons.history),
+                      label: titles[2],
+                    ),
+                    BottomNavigationBarItem(
+                      icon: const Icon(Icons.person_outline),
+                      activeIcon: const Icon(Icons.person),
+                      label: titles[3],
+                    ),
+                  ],
+                ),
               ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.people_outline),
-                activeIcon: Icon(Icons.people),
-                label: 'Pengguna',
-              ),
-              BottomNavigationBarItem(
-                icon: Icon(Icons.person_outline),
-                activeIcon: Icon(Icons.person),
-                label: 'Profil',
-              ),
-            ],
+            ),
           ),
         ),
       ),
