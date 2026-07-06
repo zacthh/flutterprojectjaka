@@ -1,29 +1,26 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:intl/date_symbol_data_local.dart';
-import 'package:ppkd_b6/api/providers/crypto_provider.dart';
-import 'package:ppkd_b6/api/views/crypto_navigator.dart'; // Import the new navigator
-import 'package:ppkd_b6/api/views/crypto_splash_screen.dart';
-import 'package:ppkd_b6/api3/providers/theme_provider.dart';
-import 'package:ppkd_b6/api3/theme/app_theme.dart';
-import 'package:ppkd_b6/api3/screen/splash_screen.dart' as ppkd_api3_splash;
-import 'package:ppkd_b6/flutter8.dart'; // File Navigator8 lu
+import 'package:ppkd_b6/api3/penyedia/penyedia_tema.dart';
+import 'package:ppkd_b6/api3/tema/tema_aplikasi.dart';
+import 'package:ppkd_b6/api3/layar/layar_pembuka.dart' as ppkd_api3_splash;
 import 'package:ppkd_b6/local/database/preference_handler.dart';
-import 'package:ppkd_b6/loginn.dart';
-import 'package:ppkd_b6/splashscreen.dart';
 import 'package:provider/provider.dart';
 
-import 'api3/services/local_storage_service.dart';
-import 'api3/services/notification_service.dart';
+import 'api3/layanan/layanan_api.dart';
+import 'api3/layanan/layanan_penyimpanan_lokal.dart';
+import 'api3/layanan/layanan_notifikasi.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await initializeDateFormatting('id_ID');
+  await initializeDateFormatting('en_US');
   await Preference.init();
 
   // Initialize notifications
   final notificationService = NotificationService();
   await notificationService.init();
-  
+
   // Re-schedule notifications if they were enabled
   final notificationsEnabled = await LocalStorageService.getNotificationEnabled();
   if (notificationsEnabled) {
@@ -33,20 +30,49 @@ void main() async {
   runApp(const MyApp());
 }
 
-class MyApp extends StatelessWidget {
+class MyApp extends StatefulWidget {
   const MyApp({super.key});
+
+  /// Dipanggil dari mana saja untuk mengubah locale secara global
+  static void setLocale(BuildContext context, Locale newLocale) {
+    final state = context.findAncestorStateOfType<_MyAppState>();
+    state?.setLocale(newLocale);
+  }
+
+  @override
+  State<MyApp> createState() => _MyAppState();
+}
+
+class _MyAppState extends State<MyApp> {
+  Locale _locale = const Locale('id');
+
+  @override
+  void initState() {
+    super.initState();
+    _loadSavedLocale();
+  }
+
+  Future<void> _loadSavedLocale() async {
+    final lang = await LocalStorageService.getLanguage();
+    if (mounted) {
+      setState(() => _locale = Locale(lang));
+    }
+  }
+
+  void setLocale(Locale locale) {
+    setState(() => _locale = locale);
+  }
+
   @override
   Widget build(BuildContext context) {
-    return MultiProvider(
-      providers: [
-        ChangeNotifierProvider(create: (_) => CryptoProvider()),
-        ChangeNotifierProvider(create: (_) => ThemeProvider()),
-      ],
+    return ChangeNotifierProvider(
+      create: (_) => ThemeProvider(),
       child: Consumer<ThemeProvider>(
         builder: (context, themeProvider, _) {
           return MaterialApp(
             title: 'Absensi PPKD',
             debugShowCheckedModeBanner: false,
+            navigatorKey: appNavigatorKey, // untuk auto-logout dari interceptor
             themeMode: themeProvider.themeMode,
             theme: AppTheme.light,
             darkTheme: ThemeData(
@@ -57,19 +83,23 @@ class MyApp extends StatelessWidget {
               useMaterial3: true,
               cardTheme: const CardThemeData(margin: EdgeInsets.zero),
             ),
-            initialRoute: '/api3',
-            routes: {
-              '/api3': (context) => const ppkd_api3_splash.Api3SplashScreen(),
-              SplashScreen.routeName: (context) => SplashScreen(),
-              TampilanLogin.routeName: (context) => TampilanLogin(),
-              Navigator8.routeName: (context) => Navigator8(),
-              CryptoNavigator.routeName: (context) => CryptoNavigator(),
-              CryptoSplashScreen.routeName: (context) =>
-                  const CryptoSplashScreen(),
-            },
+            // ─── Localization ──────────────────────────────────────────────
+            locale: _locale,
+            supportedLocales: const [
+              Locale('id'), // Bahasa Indonesia
+              Locale('en'), // English
+            ],
+            localizationsDelegates: const [
+              GlobalMaterialLocalizations.delegate,
+              GlobalWidgetsLocalizations.delegate,
+              GlobalCupertinoLocalizations.delegate,
+            ],
+            // ───────────────────────────────────────────────────────────────
+            home: const ppkd_api3_splash.Api3SplashScreen(),
           );
         },
       ),
     );
   }
 }
+

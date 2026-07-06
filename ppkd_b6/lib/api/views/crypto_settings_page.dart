@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/local/database/preference_handler.dart';
-import 'package:ppkd_b6/loginn.dart';
+import 'package:ppkd_b6/api3/layar/layar_masuk.dart';
 
 class CryptoSettingsPage extends StatefulWidget {
   const CryptoSettingsPage({super.key});
@@ -90,9 +90,9 @@ class _CryptoSettingsPageState extends State<CryptoSettingsPage> {
   void _logout() async {
     await Preference.clearAll();
     if (!mounted) return;
-    Navigator.pushNamedAndRemoveUntil(
+    Navigator.pushAndRemoveUntil(
       context,
-      TampilanLogin.routeName,
+      MaterialPageRoute(builder: (context) => const LoginScreen()),
       (route) => false,
     );
   }

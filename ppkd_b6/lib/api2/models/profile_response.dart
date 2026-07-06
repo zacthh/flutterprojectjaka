@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import 'package:json_annotation/json_annotation.dart';
-import 'package:ppkd_b6/api2/models/user_model.dart';
+import 'package:ppkd_b6/api2/models/model_pengguna.dart';
 
 part 'profile_response.g.dart';
 

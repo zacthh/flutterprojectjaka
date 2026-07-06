@@ -5,7 +5,6 @@ import 'model.dart';
 
 class DatabaseHelper {
   DatabaseHelper._privateConstructor();
-
   static final DatabaseHelper instance = DatabaseHelper._privateConstructor();
 
   static Database? _database;

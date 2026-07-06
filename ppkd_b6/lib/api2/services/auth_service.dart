@@ -1,5 +1,5 @@
 import 'package:dio/dio.dart';
-import 'package:ppkd_b6/api2/models/auth_response.dart';
+import 'package:ppkd_b6/api2/models/respon_otentikasi.dart';
 import 'package:ppkd_b6/api2/models/profile_response.dart';
 import 'package:retrofit/retrofit.dart';
 
