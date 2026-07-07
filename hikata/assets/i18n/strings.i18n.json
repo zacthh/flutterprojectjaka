@@ -1,8 +1,8 @@
 {
   "common": {
-    "welcome": "Selamat Datang di HI KATA! 🥳",
+    "welcome": "Selamat Datang di HI Kata! 🥳",
     "unlockedLevelsRatio": "Level ${unlocked} dari ${total} Terbuka",
-    "appName": "HI KATA",
+    "appName": "HI Kata",
     "continueText": "LANJUTKAN",
     "cancel": "Batal",
     "back": "Kembali",
@@ -20,7 +20,7 @@
     "tip": "Pengingat:",
     "reading": "Cara baca",
     "memoryTip": "Tips Hafalan",
-    "japaneseScriptGuide": " Huruf Jepang",
+    "japaneseScriptGuide": "Pengertian Huruf Jepang",
     "scriptGuideDesc": "Hiragana, Katakana, Dakuten, Youon & lainnya",
     "navHome": "Beranda",
     "navLearn": "Belajar",
@@ -30,18 +30,36 @@
     "introTablesTitle": "Tabel Pengenalan Huruf",
     "introTablesDesc": "Ketuk huruf untuk mendengarkan pelafalan suaranya 🔊",
     "startStudyModules": "MULAI MODUL BELAJAR",
-    "student": "Pelajar HI KATA",
+    "student": "Pelajar HI Kata",
     "close": "Tutup",
     "exampleChars": "Contoh Huruf:",
-    "error": "Terjadi kesalahan. Silakan coba lagi."
+    "error": "Terjadi kesalahan. Silakan coba lagi.",
+    "guideModeSelect": "Pilih Mode Panduan",
+    "guideModeStepTitle": "Pengertian Huruf Jepang (Panduan Bertahap)",
+    "guideModeStepDesc": "Pelajari karakter langkah demi langkah",
+    "guideModeTableTitle": "Tabel Hiragana & Katakana",
+    "guideModeTableDesc": "Lihat keseluruhan huruf secara komplit",
+    "featureComingSoon": "Fitur ini akan segera hadir!"
   },
   "auth": {
+    "loginTitle": "Selamat Datang di\nHI Kata",
+    "registerTitle": "Halo,\nPembelajar Baru!",
     "login": "Masuk",
     "register": "Daftar",
     "emailHint": "Alamat Email",
+    "sending": "Mengirim...",
     "passwordHint": "Kata Sandi",
     "confirmPasswordHint": "Konfirmasi Kata Sandi",
     "usernameHint": "Nama Pengguna",
+    "errors": {
+      "userNotFound": "Pengguna tidak ditemukan untuk email tersebut.",
+      "wrongPassword": "Password salah.",
+      "invalidCredential": "Email belum terdaftar (atau kata sandi salah). Silakan daftar terlebih dahulu.",
+      "emailAlreadyInUse": "Email ini sudah terdaftar.",
+      "invalidEmail": "Format email tidak valid.",
+      "weakPassword": "Password terlalu lemah (minimal 6 karakter).",
+      "fallbackError": "Terjadi kesalahan pada proses autentikasi."
+    },
     "forgotPassword": "Lupa password?",
     "dontHaveAccount": "Belum punya akun? ",
     "alreadyHaveAccount": "Sudah punya akun? ",
@@ -155,6 +173,7 @@
     "levelUnlockedTitle": "🎉 Selamat!",
     "levelUnlockedDesc": "Level berikutnya berhasil dibuka.",
     "levelUnlockedSub": "Teruskan belajar untuk membuka level lainnya dan meningkatkan kemampuan membaca huruf Jepang.",
+    "levelUnlocked": "Level Terbuka",
     "continueLearning": "Lanjut Belajar",
     "feedbackOutstanding": "🌟 Luar Biasa!",
     "feedbackGreat": "🎉 Hebat!",
@@ -223,7 +242,8 @@
     "studyTime": "Waktu Belajar",
     "nextReminder": "Pengingat Berikutnya",
     "keepItUpMsg": "Pertahankan terus semangat belajarmu!",
-    "charactersCount": "${completed}/${total} karakter"
+    "charactersCount": "${completed}/${total} karakter",
+    "totalXP": "Total XP"
   },
   "profile": {
     "title": "Profil Saya",
@@ -235,6 +255,7 @@
     "deleteAccount": "Hapus Akun",
     "deleteAccountTitle": "Hapus Akun Permanen?",
     "deleteAccountConfirmText": "Tindakan ini tidak dapat dibatalkan. Seluruh data progres belajar, riwayat kuis, streak, dan karakter terpelajar akan dihapus secara permanen dari sistem.",
+    "sessionExpiredDelete": "Sesi telah kedaluwarsa. Silakan Logout lalu Login kembali untuk menghapus akun Anda.",
     "cancel": "Batal",
     "logout": "Keluar",
     "logoutTitle": "Keluar dari Akun?",
@@ -243,7 +264,7 @@
     "deleteDataWarning": "Semua data akan hilang permanen",
     "hiraganaQuiz": "Kuis Hiragana",
     "katakanaQuiz": "Kuis Katakana",
-    "defaultUserName": "Pelajar HI KATA",
+    "defaultUserName": "Pelajar HI Kata",
     "statistics": {
       "currentStreak": "Streak Saat Ini",
       "bestStreak": "Streak Terbaik",
@@ -297,9 +318,20 @@
     "indonesianDesc": "Panduan dalam Bahasa Indonesia",
     "englishDesc": "Guide in English Language"
   },
+  "onboarding": {
+    "skip": "Lewati",
+    "next": "Lanjut",
+    "start": "Mulai",
+    "page1Title": "Selamat Datang di HI Kata",
+    "page1Desc": "Belajar huruf Hiragana dan Katakana dengan metode yang menyenangkan untuk pemula.",
+    "page2Title": "Belajar Interaktif",
+    "page2Desc": "Ikuti kuis seru dan dengarkan pelafalan audio langsung untuk melatih ingatan Anda.",
+    "page3Title": "Pantau Progresmu",
+    "page3Desc": "Kumpulkan XP setiap hari, pertahankan konsistensi harian (Streak), dan lihat dirimu berkembang!"
+  },
   "about": {
     "title": "Tentang Aplikasi",
-    "description": "HI KATA membantu anda mempelajari Hiragana dan Katakana melalui pembelajaran interaktif, audio pelafalan, dan kuis yang menyenangkan.",
+    "description": "HI Kata membantu anda mempelajari Hiragana dan Katakana melalui pembelajaran interaktif, audio pelafalan, dan kuis yang menyenangkan.",
     "tagline": "Teman Belajar Hiragana Dan Katakana",
     "featuresTitle": "Fitur Utama",
     "featureTable": "Tabel Hiragana & Katakana",
@@ -309,7 +341,8 @@
     "featureProgress": "Sistem Progres & Level",
     "appInfoTitle": "Informasi Aplikasi",
     "version": "App Version",
-    "developer": "Pembuat Aplikasi"
+    "developer": "Pembuat Aplikasi",
+    "contactDeveloper": "Kontak Pengembang"
   },
   "goals": {
     "title": "Tujuan Belajarmu",
@@ -349,7 +382,7 @@
   },
   "feedback": {
     "title": "Pengalaman Belajar",
-    "intro": "Ulasan anda sangat membantu dalam mengembangkan fitur baru dan meningkatkan kualitas materi belajar di HI KATA.",
+    "intro": "Ulasan anda sangat membantu dalam mengembangkan fitur baru dan meningkatkan kualitas materi belajar di HI Kata.",
     "rateUs": "Bagaimana penilaianmu?",
     "firstImpression": "Pilih kesan pertamamu",
     "commentHint": "Tuliskan pengalamanmu di sini...",
@@ -358,7 +391,7 @@
     "writeSuggestions": "Tulis saran & masukan",
     "lastReview": "Ulasan Terakhirmu",
     "thanks": "Terima Kasih! ❤️",
-    "thanksBody": "Ulasanmu sangat berharga bagi pengembangan aplikasi HI KATA!",
+    "thanksBody": "Ulasanmu sangat berharga bagi pengembangan aplikasi HI Kata!",
     "tags": {
       "fun": "Menyenangkan",
       "easy": "Mudah Dipahami",
@@ -386,5 +419,27 @@
     "lesson": "Selesaikan 1 Pelajaran Baru",
     "quizMixed": "Mainkan 1 Kuis Mode Campuran",
     "streak": "Pertahankan Streak 3 Hari"
+  },
+  "notifications": {
+    "dailyTitle": "Waktunya Belajar Jepang! 📚",
+    "dailyBody": "Mari luangkan waktu sejenak untuk melatih Hiragana & Katakana hari ini.",
+    "testTitle": "Tes Notif 🔔",
+    "testBody": "Kalau ini muncul, berarti notifikasi jalan!",
+    "testScheduledTitle": "Tes Terjadwal ⏰",
+    "testScheduledBody": "Notif ini dijadwalkan 10 detik lalu. Tutup app untuk uji background.",
+    "testNowBtn": "Tes Notif Sekarang",
+    "testScheduledBtn": "Tes Terjadwal 10 dtk",
+    "testNowSnack": "Notif instan dikirim",
+    "testScheduledSnack": "Notif muncul 10 detik lagi — tutup app",
+    "inactivityTitle": "Kangen belajar? 🌸",
+    "inactivityBody": "Kamu belum buka Hikata seharian. Yuk lanjut latihan Hiragana & Katakana biar streak-nya nggak putus!"
+  },
+  "tutorials": {
+    "missionTitle": "Misi Harian",
+    "missionDesc": "Selesaikan misi harianmu di sini untuk mendapatkan XP tambahan secara gratis!",
+    "guideTitle": "Panduan Huruf",
+    "guideDesc": "Mulai dari sini! Pelajari bentuk dan pelafalan huruf Jepang dengan mudah.",
+    "moduleTitle": "Modul Belajar",
+    "moduleDesc": "Uji kemampuanmu dengan menyelesaikan setiap level kuis ini!"
   }
 }

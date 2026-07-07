@@ -4,9 +4,9 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 2
-/// Strings: 681 (340 per locale)
+/// Strings: 775 (387 per locale)
 ///
-/// Built on 2026-06-26 at 07:46 UTC
+/// Built on 2026-07-07 at 07:21 UTC
 
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -162,11 +162,14 @@ class Translations implements BaseTranslations<AppLocale, Translations> {
 	late final _StringsNotificationId notification = _StringsNotificationId._(_root);
 	late final _StringsErrorsId errors = _StringsErrorsId._(_root);
 	late final _StringsLanguageId language = _StringsLanguageId._(_root);
+	late final _StringsOnboardingId onboarding = _StringsOnboardingId._(_root);
 	late final _StringsAboutId about = _StringsAboutId._(_root);
 	late final _StringsGoalsId goals = _StringsGoalsId._(_root);
 	late final _StringsFeedbackId feedback = _StringsFeedbackId._(_root);
 	late final _StringsQuizIntroId quizIntro = _StringsQuizIntroId._(_root);
 	late final _StringsMissionsId missions = _StringsMissionsId._(_root);
+	late final _StringsNotificationsId notifications = _StringsNotificationsId._(_root);
+	late final _StringsTutorialsId tutorials = _StringsTutorialsId._(_root);
 }
 
 // Path: common
@@ -176,9 +179,9 @@ class _StringsCommonId {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
-	String get welcome => 'Selamat Datang di HI KATA! 🥳';
+	String get welcome => 'Selamat Datang di HI Kata! 🥳';
 	String unlockedLevelsRatio({required Object unlocked, required Object total}) => 'Level ${unlocked} dari ${total} Terbuka';
-	String get appName => 'HI KATA';
+	String get appName => 'HI Kata';
 	String get continueText => 'LANJUTKAN';
 	String get cancel => 'Batal';
 	String get back => 'Kembali';
@@ -206,10 +209,16 @@ class _StringsCommonId {
 	String get introTablesTitle => 'Tabel Pengenalan Huruf';
 	String get introTablesDesc => 'Ketuk huruf untuk mendengarkan pelafalan suaranya 🔊';
 	String get startStudyModules => 'MULAI MODUL BELAJAR';
-	String get student => 'Pelajar HI KATA';
+	String get student => 'Pelajar HI Kata';
 	String get close => 'Tutup';
 	String get exampleChars => 'Contoh Huruf:';
 	String get error => 'Terjadi kesalahan. Silakan coba lagi.';
+	String get guideModeSelect => 'Pilih Mode Panduan';
+	String get guideModeStepTitle => 'Pengertian Huruf Jepang (Panduan Bertahap)';
+	String get guideModeStepDesc => 'Pelajari karakter langkah demi langkah';
+	String get guideModeTableTitle => 'Tabel Hiragana & Katakana';
+	String get guideModeTableDesc => 'Lihat keseluruhan huruf secara komplit';
+	String get featureComingSoon => 'Fitur ini akan segera hadir!';
 }
 
 // Path: auth
@@ -219,12 +228,16 @@ class _StringsAuthId {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+	String get loginTitle => 'Selamat Datang di\nHI Kata';
+	String get registerTitle => 'Halo,\nPembelajar Baru!';
 	String get login => 'Masuk';
 	String get register => 'Daftar';
 	String get emailHint => 'Alamat Email';
+	String get sending => 'Mengirim...';
 	String get passwordHint => 'Kata Sandi';
 	String get confirmPasswordHint => 'Konfirmasi Kata Sandi';
 	String get usernameHint => 'Nama Pengguna';
+	late final _StringsAuthErrorsId errors = _StringsAuthErrorsId._(_root);
 	String get forgotPassword => 'Lupa password?';
 	String get dontHaveAccount => 'Belum punya akun? ';
 	String get alreadyHaveAccount => 'Sudah punya akun? ';
@@ -367,6 +380,7 @@ class _StringsQuizId {
 	String get levelUnlockedTitle => '🎉 Selamat!';
 	String get levelUnlockedDesc => 'Level berikutnya berhasil dibuka.';
 	String get levelUnlockedSub => 'Teruskan belajar untuk membuka level lainnya dan meningkatkan kemampuan membaca huruf Jepang.';
+	String get levelUnlocked => 'Level Terbuka';
 	String get continueLearning => 'Lanjut Belajar';
 	String get feedbackOutstanding => '🌟 Luar Biasa!';
 	String get feedbackGreat => '🎉 Hebat!';
@@ -443,6 +457,7 @@ class _StringsProgressId {
 	String get nextReminder => 'Pengingat Berikutnya';
 	String get keepItUpMsg => 'Pertahankan terus semangat belajarmu!';
 	String charactersCount({required Object completed, required Object total}) => '${completed}/${total} karakter';
+	String get totalXP => 'Total XP';
 }
 
 // Path: profile
@@ -461,6 +476,7 @@ class _StringsProfileId {
 	String get deleteAccount => 'Hapus Akun';
 	String get deleteAccountTitle => 'Hapus Akun Permanen?';
 	String get deleteAccountConfirmText => 'Tindakan ini tidak dapat dibatalkan. Seluruh data progres belajar, riwayat kuis, streak, dan karakter terpelajar akan dihapus secara permanen dari sistem.';
+	String get sessionExpiredDelete => 'Sesi telah kedaluwarsa. Silakan Logout lalu Login kembali untuk menghapus akun Anda.';
 	String get cancel => 'Batal';
 	String get logout => 'Keluar';
 	String get logoutTitle => 'Keluar dari Akun?';
@@ -469,7 +485,7 @@ class _StringsProfileId {
 	String get deleteDataWarning => 'Semua data akan hilang permanen';
 	String get hiraganaQuiz => 'Kuis Hiragana';
 	String get katakanaQuiz => 'Kuis Katakana';
-	String get defaultUserName => 'Pelajar HI KATA';
+	String get defaultUserName => 'Pelajar HI Kata';
 	late final _StringsProfileStatisticsId statistics = _StringsProfileStatisticsId._(_root);
 	String get chooseAvatar => 'Pilih Avatar Baru';
 	String get achievements => 'Pencapaian Kuis';
@@ -540,6 +556,24 @@ class _StringsLanguageId {
 	String get englishDesc => 'Guide in English Language';
 }
 
+// Path: onboarding
+class _StringsOnboardingId {
+	_StringsOnboardingId._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	String get skip => 'Lewati';
+	String get next => 'Lanjut';
+	String get start => 'Mulai';
+	String get page1Title => 'Selamat Datang di HI Kata';
+	String get page1Desc => 'Belajar huruf Hiragana dan Katakana dengan metode yang menyenangkan untuk pemula.';
+	String get page2Title => 'Belajar Interaktif';
+	String get page2Desc => 'Ikuti kuis seru dan dengarkan pelafalan audio langsung untuk melatih ingatan Anda.';
+	String get page3Title => 'Pantau Progresmu';
+	String get page3Desc => 'Kumpulkan XP setiap hari, pertahankan konsistensi harian (Streak), dan lihat dirimu berkembang!';
+}
+
 // Path: about
 class _StringsAboutId {
 	_StringsAboutId._(this._root);
@@ -548,7 +582,7 @@ class _StringsAboutId {
 
 	// Translations
 	String get title => 'Tentang Aplikasi';
-	String get description => 'HI KATA membantu anda mempelajari Hiragana dan Katakana melalui pembelajaran interaktif, audio pelafalan, dan kuis yang menyenangkan.';
+	String get description => 'HI Kata membantu anda mempelajari Hiragana dan Katakana melalui pembelajaran interaktif, audio pelafalan, dan kuis yang menyenangkan.';
 	String get tagline => 'Teman Belajar Hiragana Dan Katakana';
 	String get featuresTitle => 'Fitur Utama';
 	String get featureTable => 'Tabel Hiragana & Katakana';
@@ -559,6 +593,7 @@ class _StringsAboutId {
 	String get appInfoTitle => 'Informasi Aplikasi';
 	String get version => 'App Version';
 	String get developer => 'Pembuat Aplikasi';
+	String get contactDeveloper => 'Kontak Pengembang';
 }
 
 // Path: goals
@@ -612,7 +647,7 @@ class _StringsFeedbackId {
 
 	// Translations
 	String get title => 'Pengalaman Belajar';
-	String get intro => 'Ulasan anda sangat membantu dalam mengembangkan fitur baru dan meningkatkan kualitas materi belajar di HI KATA.';
+	String get intro => 'Ulasan anda sangat membantu dalam mengembangkan fitur baru dan meningkatkan kualitas materi belajar di HI Kata.';
 	String get rateUs => 'Bagaimana penilaianmu?';
 	String get firstImpression => 'Pilih kesan pertamamu';
 	String get commentHint => 'Tuliskan pengalamanmu di sini...';
@@ -621,7 +656,7 @@ class _StringsFeedbackId {
 	String get writeSuggestions => 'Tulis saran & masukan';
 	String get lastReview => 'Ulasan Terakhirmu';
 	String get thanks => 'Terima Kasih! ❤️';
-	String get thanksBody => 'Ulasanmu sangat berharga bagi pengembangan aplikasi HI KATA!';
+	String get thanksBody => 'Ulasanmu sangat berharga bagi pengembangan aplikasi HI Kata!';
 	late final _StringsFeedbackTagsId tags = _StringsFeedbackTagsId._(_root);
 	late final _StringsFeedbackRatingsId ratings = _StringsFeedbackRatingsId._(_root);
 }
@@ -652,6 +687,58 @@ class _StringsMissionsId {
 	String get lesson => 'Selesaikan 1 Pelajaran Baru';
 	String get quizMixed => 'Mainkan 1 Kuis Mode Campuran';
 	String get streak => 'Pertahankan Streak 3 Hari';
+}
+
+// Path: notifications
+class _StringsNotificationsId {
+	_StringsNotificationsId._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	String get dailyTitle => 'Waktunya Belajar Jepang! 📚';
+	String get dailyBody => 'Mari luangkan waktu sejenak untuk melatih Hiragana & Katakana hari ini.';
+	String get testTitle => 'Tes Notif 🔔';
+	String get testBody => 'Kalau ini muncul, berarti notifikasi jalan!';
+	String get testScheduledTitle => 'Tes Terjadwal ⏰';
+	String get testScheduledBody => 'Notif ini dijadwalkan 10 detik lalu. Tutup app untuk uji background.';
+	String get testNowBtn => 'Tes Notif Sekarang';
+	String get testScheduledBtn => 'Tes Terjadwal 10 dtk';
+	String get testNowSnack => 'Notif instan dikirim';
+	String get testScheduledSnack => 'Notif muncul 10 detik lagi — tutup app';
+	String get inactivityTitle => 'Kangen belajar? 🌸';
+	String get inactivityBody => 'Kamu belum buka Hikata seharian. Yuk lanjut latihan Hiragana & Katakana biar streak-nya nggak putus!';
+}
+
+// Path: tutorials
+class _StringsTutorialsId {
+	_StringsTutorialsId._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	String get missionTitle => 'Misi Harian';
+	String get missionDesc => 'Selesaikan misi harianmu di sini untuk mendapatkan XP tambahan secara gratis!';
+	String get guideTitle => 'Panduan Huruf';
+	String get guideDesc => 'Mulai dari sini! Pelajari bentuk dan pelafalan huruf Jepang dengan mudah.';
+	String get moduleTitle => 'Modul Belajar';
+	String get moduleDesc => 'Uji kemampuanmu dengan menyelesaikan setiap level kuis ini!';
+}
+
+// Path: auth.errors
+class _StringsAuthErrorsId {
+	_StringsAuthErrorsId._(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+	String get userNotFound => 'Pengguna tidak ditemukan untuk email tersebut.';
+	String get wrongPassword => 'Password salah.';
+	String get invalidCredential => 'Email belum terdaftar (atau kata sandi salah). Silakan daftar terlebih dahulu.';
+	String get emailAlreadyInUse => 'Email ini sudah terdaftar.';
+	String get invalidEmail => 'Format email tidak valid.';
+	String get weakPassword => 'Password terlalu lemah (minimal 6 karakter).';
+	String get fallbackError => 'Terjadi kesalahan pada proses autentikasi.';
 }
 
 // Path: auth.validation
@@ -770,11 +857,14 @@ class _StringsEn extends Translations {
 	@override late final _StringsNotificationEn notification = _StringsNotificationEn._(_root);
 	@override late final _StringsErrorsEn errors = _StringsErrorsEn._(_root);
 	@override late final _StringsLanguageEn language = _StringsLanguageEn._(_root);
+	@override late final _StringsOnboardingEn onboarding = _StringsOnboardingEn._(_root);
 	@override late final _StringsAboutEn about = _StringsAboutEn._(_root);
 	@override late final _StringsGoalsEn goals = _StringsGoalsEn._(_root);
 	@override late final _StringsFeedbackEn feedback = _StringsFeedbackEn._(_root);
 	@override late final _StringsQuizIntroEn quizIntro = _StringsQuizIntroEn._(_root);
 	@override late final _StringsMissionsEn missions = _StringsMissionsEn._(_root);
+	@override late final _StringsNotificationsEn notifications = _StringsNotificationsEn._(_root);
+	@override late final _StringsTutorialsEn tutorials = _StringsTutorialsEn._(_root);
 }
 
 // Path: common
@@ -784,9 +874,9 @@ class _StringsCommonEn extends _StringsCommonId {
 	@override final _StringsEn _root; // ignore: unused_field
 
 	// Translations
-	@override String get welcome => 'Welcome to HI KATA! 🥳';
+	@override String get welcome => 'Welcome to HI Kata! 🥳';
 	@override String unlockedLevelsRatio({required Object unlocked, required Object total}) => 'Level ${unlocked} of ${total} Unlocked';
-	@override String get appName => 'HI KATA';
+	@override String get appName => 'HI Kata';
 	@override String get continueText => 'CONTINUE';
 	@override String get cancel => 'Cancel';
 	@override String get back => 'Back';
@@ -804,7 +894,7 @@ class _StringsCommonEn extends _StringsCommonId {
 	@override String get tip => 'Tip:';
 	@override String get reading => 'Reading';
 	@override String get memoryTip => 'Memory Tip';
-	@override String get japaneseScriptGuide => 'Japanese Script Guide';
+	@override String get japaneseScriptGuide => 'Introduction to Japanese Scripts';
 	@override String get scriptGuideDesc => 'Hiragana, Katakana, Dakuten, Yōon & more';
 	@override String get appDescription => 'Japanese learning application';
 	@override String get navHome => 'Home';
@@ -815,10 +905,16 @@ class _StringsCommonEn extends _StringsCommonId {
 	@override String get introTablesTitle => 'Alphabet Intro Tables';
 	@override String get introTablesDesc => 'Tap characters to hear their voice pronunciation 🔊';
 	@override String get startStudyModules => 'START STUDY MODULES';
-	@override String get student => 'HI KATA Learner';
+	@override String get student => 'HI Kata Learner';
 	@override String get close => 'Close';
 	@override String get exampleChars => 'Example Characters:';
 	@override String get error => 'An error occurred. Please try again.';
+	@override String get guideModeSelect => 'Select Guide Mode';
+	@override String get guideModeStepTitle => 'Intro to Japanese Scripts (Step-by-step)';
+	@override String get guideModeStepDesc => 'Learn characters step by step';
+	@override String get guideModeTableTitle => 'Hiragana & Katakana Table';
+	@override String get guideModeTableDesc => 'View all characters comprehensively';
+	@override String get featureComingSoon => 'This feature is coming soon!';
 }
 
 // Path: auth
@@ -828,12 +924,16 @@ class _StringsAuthEn extends _StringsAuthId {
 	@override final _StringsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get loginTitle => 'Welcome to\nHI Kata';
+	@override String get registerTitle => 'Hello,\nNew Learner!';
 	@override String get login => 'Login';
 	@override String get register => 'Register';
 	@override String get emailHint => 'Email Address';
+	@override String get sending => 'Sending...';
 	@override String get passwordHint => 'Password';
 	@override String get confirmPasswordHint => 'Confirm Password';
 	@override String get usernameHint => 'Username';
+	@override late final _StringsAuthErrorsEn errors = _StringsAuthErrorsEn._(_root);
 	@override String get forgotPassword => 'Forgot password?';
 	@override String get dontHaveAccount => 'Don\'t have an account? ';
 	@override String get alreadyHaveAccount => 'Already have an account? ';
@@ -976,6 +1076,7 @@ class _StringsQuizEn extends _StringsQuizId {
 	@override String get levelUnlockedTitle => '🎉 Congratulations!';
 	@override String get levelUnlockedDesc => 'The next level has been successfully unlocked.';
 	@override String get levelUnlockedSub => 'Keep learning to unlock more levels and improve your Japanese reading skills.';
+	@override String get levelUnlocked => 'Level Unlocked';
 	@override String get continueLearning => 'Continue Learning';
 	@override String get feedbackOutstanding => '🌟 Outstanding!';
 	@override String get feedbackGreat => '🎉 Great!';
@@ -1052,6 +1153,7 @@ class _StringsProgressEn extends _StringsProgressId {
 	@override String get nextReminder => 'Next Reminder';
 	@override String get keepItUpMsg => 'Keep up your learning spirit!';
 	@override String charactersCount({required Object completed, required Object total}) => '${completed}/${total} characters';
+	@override String get totalXP => 'Total XP';
 }
 
 // Path: profile
@@ -1070,6 +1172,7 @@ class _StringsProfileEn extends _StringsProfileId {
 	@override String get deleteAccount => 'Delete Account';
 	@override String get deleteAccountTitle => 'Delete Account Permanently?';
 	@override String get deleteAccountConfirmText => 'This action cannot be undone. All your study progress, quiz history, streak, and learned characters will be permanently deleted from the system.';
+	@override String get sessionExpiredDelete => 'Session has expired. Please log out and log in again to delete your account.';
 	@override String get cancel => 'Cancel';
 	@override String get logout => 'Log Out';
 	@override String get logoutTitle => 'Logout?';
@@ -1078,7 +1181,7 @@ class _StringsProfileEn extends _StringsProfileId {
 	@override String get deleteDataWarning => 'All data will be lost permanently';
 	@override String get hiraganaQuiz => 'Hiragana Quiz';
 	@override String get katakanaQuiz => 'Katakana Quiz';
-	@override String get defaultUserName => 'HI KATA Learner';
+	@override String get defaultUserName => 'HI Kata Learner';
 	@override late final _StringsProfileStatisticsEn statistics = _StringsProfileStatisticsEn._(_root);
 	@override String get chooseAvatar => 'Choose New Avatar';
 	@override String get achievements => 'Quiz Achievements';
@@ -1149,6 +1252,24 @@ class _StringsLanguageEn extends _StringsLanguageId {
 	@override String get englishDesc => 'Guide in English Language';
 }
 
+// Path: onboarding
+class _StringsOnboardingEn extends _StringsOnboardingId {
+	_StringsOnboardingEn._(_StringsEn root) : this._root = root, super._(root);
+
+	@override final _StringsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get skip => 'Skip';
+	@override String get next => 'Next';
+	@override String get start => 'Start';
+	@override String get page1Title => 'Welcome to HI Kata';
+	@override String get page1Desc => 'Learn Hiragana and Katakana characters with a fun method for beginners.';
+	@override String get page2Title => 'Interactive Learning';
+	@override String get page2Desc => 'Take fun quizzes and listen to audio pronunciation directly to train your memory.';
+	@override String get page3Title => 'Track Your Progress';
+	@override String get page3Desc => 'Collect XP every day, maintain daily consistency (Streak), and watch yourself improve!';
+}
+
 // Path: about
 class _StringsAboutEn extends _StringsAboutId {
 	_StringsAboutEn._(_StringsEn root) : this._root = root, super._(root);
@@ -1157,7 +1278,7 @@ class _StringsAboutEn extends _StringsAboutId {
 
 	// Translations
 	@override String get title => 'About App';
-	@override String get description => 'HI KATA helps you learn Hiragana and Katakana through interactive lessons, pronunciation audio, and engaging quizzes.';
+	@override String get description => 'HI Kata helps you learn Hiragana and Katakana through interactive lessons, pronunciation audio, and engaging quizzes.';
 	@override String get tagline => 'Your Hiragana & Katakana Study Buddy';
 	@override String get featuresTitle => 'Key Features';
 	@override String get featureTable => 'Hiragana & Katakana Tables';
@@ -1168,6 +1289,7 @@ class _StringsAboutEn extends _StringsAboutId {
 	@override String get appInfoTitle => 'App Information';
 	@override String get version => 'App Version';
 	@override String get developer => 'App Developer';
+	@override String get contactDeveloper => 'Contact Developer';
 }
 
 // Path: goals
@@ -1221,7 +1343,7 @@ class _StringsFeedbackEn extends _StringsFeedbackId {
 
 	// Translations
 	@override String get title => 'Learning Experience';
-	@override String get intro => 'Your review highly helps our team in developing new features and improving study material quality in HI KATA.';
+	@override String get intro => 'Your review highly helps our team in developing new features and improving study material quality in HI Kata.';
 	@override String get rateUs => 'How would you rate us?';
 	@override String get firstImpression => 'Choose your first impression';
 	@override String get commentHint => 'Write your experience here...';
@@ -1230,7 +1352,7 @@ class _StringsFeedbackEn extends _StringsFeedbackId {
 	@override String get writeSuggestions => 'Write comments & suggestions';
 	@override String get lastReview => 'Your Last Review';
 	@override String get thanks => 'Thank You! ❤️';
-	@override String get thanksBody => 'Your review is highly valuable for the development of HI KATA!';
+	@override String get thanksBody => 'Your review is highly valuable for the development of HI Kata!';
 	@override late final _StringsFeedbackTagsEn tags = _StringsFeedbackTagsEn._(_root);
 	@override late final _StringsFeedbackRatingsEn ratings = _StringsFeedbackRatingsEn._(_root);
 }
@@ -1261,6 +1383,58 @@ class _StringsMissionsEn extends _StringsMissionsId {
 	@override String get lesson => 'Complete 1 New Lesson';
 	@override String get quizMixed => 'Play 1 Mixed Mode Quiz';
 	@override String get streak => 'Keep a 3-Day Streak';
+}
+
+// Path: notifications
+class _StringsNotificationsEn extends _StringsNotificationsId {
+	_StringsNotificationsEn._(_StringsEn root) : this._root = root, super._(root);
+
+	@override final _StringsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get dailyTitle => 'Time to Learn Japanese! 📚';
+	@override String get dailyBody => 'Let\'s take a moment to practice Hiragana & Katakana today.';
+	@override String get testTitle => 'Test Notif 🔔';
+	@override String get testBody => 'If this appears, notifications are working!';
+	@override String get testScheduledTitle => 'Scheduled Test ⏰';
+	@override String get testScheduledBody => 'This notification was scheduled 10 seconds ago. Close app to test background.';
+	@override String get testNowBtn => 'Test Notif Now';
+	@override String get testScheduledBtn => 'Test Scheduled 10s';
+	@override String get testNowSnack => 'Instant notif sent';
+	@override String get testScheduledSnack => 'Notif will appear in 10s — close app';
+	@override String get inactivityTitle => 'Miss studying? 🌸';
+	@override String get inactivityBody => 'You haven\'t opened Hikata all day. Let\'s keep practicing Hiragana & Katakana so your streak stays alive!';
+}
+
+// Path: tutorials
+class _StringsTutorialsEn extends _StringsTutorialsId {
+	_StringsTutorialsEn._(_StringsEn root) : this._root = root, super._(root);
+
+	@override final _StringsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get missionTitle => 'Daily Missions';
+	@override String get missionDesc => 'Complete your daily missions here to earn extra XP for free!';
+	@override String get guideTitle => 'Character Guide';
+	@override String get guideDesc => 'Start here! Learn the shapes and pronunciation of Japanese characters easily.';
+	@override String get moduleTitle => 'Study Modules';
+	@override String get moduleDesc => 'Test your skills by completing each quiz level here!';
+}
+
+// Path: auth.errors
+class _StringsAuthErrorsEn extends _StringsAuthErrorsId {
+	_StringsAuthErrorsEn._(_StringsEn root) : this._root = root, super._(root);
+
+	@override final _StringsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get userNotFound => 'User not found for that email.';
+	@override String get wrongPassword => 'Wrong password.';
+	@override String get invalidCredential => 'Email is not registered (or incorrect password). Please register first.';
+	@override String get emailAlreadyInUse => 'This email is already registered.';
+	@override String get invalidEmail => 'Invalid email format.';
+	@override String get weakPassword => 'Password is too weak (minimum 6 characters).';
+	@override String get fallbackError => 'An error occurred during authentication.';
 }
 
 // Path: auth.validation
@@ -1345,9 +1519,9 @@ class _StringsFeedbackRatingsEn extends _StringsFeedbackRatingsId {
 extension on Translations {
 	dynamic _flatMapFunction(String path) {
 		switch (path) {
-			case 'common.welcome': return 'Selamat Datang di HI KATA! 🥳';
+			case 'common.welcome': return 'Selamat Datang di HI Kata! 🥳';
 			case 'common.unlockedLevelsRatio': return ({required Object unlocked, required Object total}) => 'Level ${unlocked} dari ${total} Terbuka';
-			case 'common.appName': return 'HI KATA';
+			case 'common.appName': return 'HI Kata';
 			case 'common.continueText': return 'LANJUTKAN';
 			case 'common.cancel': return 'Batal';
 			case 'common.back': return 'Kembali';
@@ -1375,16 +1549,32 @@ extension on Translations {
 			case 'common.introTablesTitle': return 'Tabel Pengenalan Huruf';
 			case 'common.introTablesDesc': return 'Ketuk huruf untuk mendengarkan pelafalan suaranya 🔊';
 			case 'common.startStudyModules': return 'MULAI MODUL BELAJAR';
-			case 'common.student': return 'Pelajar HI KATA';
+			case 'common.student': return 'Pelajar HI Kata';
 			case 'common.close': return 'Tutup';
 			case 'common.exampleChars': return 'Contoh Huruf:';
 			case 'common.error': return 'Terjadi kesalahan. Silakan coba lagi.';
+			case 'common.guideModeSelect': return 'Pilih Mode Panduan';
+			case 'common.guideModeStepTitle': return 'Pengertian Huruf Jepang (Panduan Bertahap)';
+			case 'common.guideModeStepDesc': return 'Pelajari karakter langkah demi langkah';
+			case 'common.guideModeTableTitle': return 'Tabel Hiragana & Katakana';
+			case 'common.guideModeTableDesc': return 'Lihat keseluruhan huruf secara komplit';
+			case 'common.featureComingSoon': return 'Fitur ini akan segera hadir!';
+			case 'auth.loginTitle': return 'Selamat Datang di\nHI Kata';
+			case 'auth.registerTitle': return 'Halo,\nPembelajar Baru!';
 			case 'auth.login': return 'Masuk';
 			case 'auth.register': return 'Daftar';
 			case 'auth.emailHint': return 'Alamat Email';
+			case 'auth.sending': return 'Mengirim...';
 			case 'auth.passwordHint': return 'Kata Sandi';
 			case 'auth.confirmPasswordHint': return 'Konfirmasi Kata Sandi';
 			case 'auth.usernameHint': return 'Nama Pengguna';
+			case 'auth.errors.userNotFound': return 'Pengguna tidak ditemukan untuk email tersebut.';
+			case 'auth.errors.wrongPassword': return 'Password salah.';
+			case 'auth.errors.invalidCredential': return 'Email belum terdaftar (atau kata sandi salah). Silakan daftar terlebih dahulu.';
+			case 'auth.errors.emailAlreadyInUse': return 'Email ini sudah terdaftar.';
+			case 'auth.errors.invalidEmail': return 'Format email tidak valid.';
+			case 'auth.errors.weakPassword': return 'Password terlalu lemah (minimal 6 karakter).';
+			case 'auth.errors.fallbackError': return 'Terjadi kesalahan pada proses autentikasi.';
 			case 'auth.forgotPassword': return 'Lupa password?';
 			case 'auth.dontHaveAccount': return 'Belum punya akun? ';
 			case 'auth.alreadyHaveAccount': return 'Sudah punya akun? ';
@@ -1482,6 +1672,7 @@ extension on Translations {
 			case 'quiz.levelUnlockedTitle': return '🎉 Selamat!';
 			case 'quiz.levelUnlockedDesc': return 'Level berikutnya berhasil dibuka.';
 			case 'quiz.levelUnlockedSub': return 'Teruskan belajar untuk membuka level lainnya dan meningkatkan kemampuan membaca huruf Jepang.';
+			case 'quiz.levelUnlocked': return 'Level Terbuka';
 			case 'quiz.continueLearning': return 'Lanjut Belajar';
 			case 'quiz.feedbackOutstanding': return '🌟 Luar Biasa!';
 			case 'quiz.feedbackGreat': return '🎉 Hebat!';
@@ -1549,6 +1740,7 @@ extension on Translations {
 			case 'progress.nextReminder': return 'Pengingat Berikutnya';
 			case 'progress.keepItUpMsg': return 'Pertahankan terus semangat belajarmu!';
 			case 'progress.charactersCount': return ({required Object completed, required Object total}) => '${completed}/${total} karakter';
+			case 'progress.totalXP': return 'Total XP';
 			case 'profile.title': return 'Profil Saya';
 			case 'profile.studyStatistics': return 'Statistik Belajar';
 			case 'profile.appearance': return 'Pengaturan Tampilan';
@@ -1558,6 +1750,7 @@ extension on Translations {
 			case 'profile.deleteAccount': return 'Hapus Akun';
 			case 'profile.deleteAccountTitle': return 'Hapus Akun Permanen?';
 			case 'profile.deleteAccountConfirmText': return 'Tindakan ini tidak dapat dibatalkan. Seluruh data progres belajar, riwayat kuis, streak, dan karakter terpelajar akan dihapus secara permanen dari sistem.';
+			case 'profile.sessionExpiredDelete': return 'Sesi telah kedaluwarsa. Silakan Logout lalu Login kembali untuk menghapus akun Anda.';
 			case 'profile.cancel': return 'Batal';
 			case 'profile.logout': return 'Keluar';
 			case 'profile.logoutTitle': return 'Keluar dari Akun?';
@@ -1566,7 +1759,7 @@ extension on Translations {
 			case 'profile.deleteDataWarning': return 'Semua data akan hilang permanen';
 			case 'profile.hiraganaQuiz': return 'Kuis Hiragana';
 			case 'profile.katakanaQuiz': return 'Kuis Katakana';
-			case 'profile.defaultUserName': return 'Pelajar HI KATA';
+			case 'profile.defaultUserName': return 'Pelajar HI Kata';
 			case 'profile.statistics.currentStreak': return 'Streak Saat Ini';
 			case 'profile.statistics.bestStreak': return 'Streak Terbaik';
 			case 'profile.statistics.totalQuiz': return 'Total Quiz';
@@ -1609,8 +1802,17 @@ extension on Translations {
 			case 'language.english': return 'English';
 			case 'language.indonesianDesc': return 'Panduan dalam Bahasa Indonesia';
 			case 'language.englishDesc': return 'Guide in English Language';
+			case 'onboarding.skip': return 'Lewati';
+			case 'onboarding.next': return 'Lanjut';
+			case 'onboarding.start': return 'Mulai';
+			case 'onboarding.page1Title': return 'Selamat Datang di HI Kata';
+			case 'onboarding.page1Desc': return 'Belajar huruf Hiragana dan Katakana dengan metode yang menyenangkan untuk pemula.';
+			case 'onboarding.page2Title': return 'Belajar Interaktif';
+			case 'onboarding.page2Desc': return 'Ikuti kuis seru dan dengarkan pelafalan audio langsung untuk melatih ingatan Anda.';
+			case 'onboarding.page3Title': return 'Pantau Progresmu';
+			case 'onboarding.page3Desc': return 'Kumpulkan XP setiap hari, pertahankan konsistensi harian (Streak), dan lihat dirimu berkembang!';
 			case 'about.title': return 'Tentang Aplikasi';
-			case 'about.description': return 'HI KATA membantu anda mempelajari Hiragana dan Katakana melalui pembelajaran interaktif, audio pelafalan, dan kuis yang menyenangkan.';
+			case 'about.description': return 'HI Kata membantu anda mempelajari Hiragana dan Katakana melalui pembelajaran interaktif, audio pelafalan, dan kuis yang menyenangkan.';
 			case 'about.tagline': return 'Teman Belajar Hiragana Dan Katakana';
 			case 'about.featuresTitle': return 'Fitur Utama';
 			case 'about.featureTable': return 'Tabel Hiragana & Katakana';
@@ -1621,6 +1823,7 @@ extension on Translations {
 			case 'about.appInfoTitle': return 'Informasi Aplikasi';
 			case 'about.version': return 'App Version';
 			case 'about.developer': return 'Pembuat Aplikasi';
+			case 'about.contactDeveloper': return 'Kontak Pengembang';
 			case 'goals.title': return 'Tujuan Belajarmu';
 			case 'goals.subtitle': return 'Mari tentukan target harian belajarmu!';
 			case 'goals.greatChoice': return 'Pilihan mantap! Kamu belajar untuk: ';
@@ -1656,7 +1859,7 @@ extension on Translations {
 			case 'goals.questionSubtitle': return 'Pilih salah satu alasan utamamu belajar bahasa Jepang';
 			case 'goals.continueBtn': return 'LANJUTKAN';
 			case 'feedback.title': return 'Pengalaman Belajar';
-			case 'feedback.intro': return 'Ulasan anda sangat membantu dalam mengembangkan fitur baru dan meningkatkan kualitas materi belajar di HI KATA.';
+			case 'feedback.intro': return 'Ulasan anda sangat membantu dalam mengembangkan fitur baru dan meningkatkan kualitas materi belajar di HI Kata.';
 			case 'feedback.rateUs': return 'Bagaimana penilaianmu?';
 			case 'feedback.firstImpression': return 'Pilih kesan pertamamu';
 			case 'feedback.commentHint': return 'Tuliskan pengalamanmu di sini...';
@@ -1665,7 +1868,7 @@ extension on Translations {
 			case 'feedback.writeSuggestions': return 'Tulis saran & masukan';
 			case 'feedback.lastReview': return 'Ulasan Terakhirmu';
 			case 'feedback.thanks': return 'Terima Kasih! ❤️';
-			case 'feedback.thanksBody': return 'Ulasanmu sangat berharga bagi pengembangan aplikasi HI KATA!';
+			case 'feedback.thanksBody': return 'Ulasanmu sangat berharga bagi pengembangan aplikasi HI Kata!';
 			case 'feedback.tags.fun': return 'Menyenangkan';
 			case 'feedback.tags.easy': return 'Mudah Dipahami';
 			case 'feedback.tags.helpful': return 'Sangat Membantu';
@@ -1685,6 +1888,24 @@ extension on Translations {
 			case 'missions.lesson': return 'Selesaikan 1 Pelajaran Baru';
 			case 'missions.quizMixed': return 'Mainkan 1 Kuis Mode Campuran';
 			case 'missions.streak': return 'Pertahankan Streak 3 Hari';
+			case 'notifications.dailyTitle': return 'Waktunya Belajar Jepang! 📚';
+			case 'notifications.dailyBody': return 'Mari luangkan waktu sejenak untuk melatih Hiragana & Katakana hari ini.';
+			case 'notifications.testTitle': return 'Tes Notif 🔔';
+			case 'notifications.testBody': return 'Kalau ini muncul, berarti notifikasi jalan!';
+			case 'notifications.testScheduledTitle': return 'Tes Terjadwal ⏰';
+			case 'notifications.testScheduledBody': return 'Notif ini dijadwalkan 10 detik lalu. Tutup app untuk uji background.';
+			case 'notifications.testNowBtn': return 'Tes Notif Sekarang';
+			case 'notifications.testScheduledBtn': return 'Tes Terjadwal 10 dtk';
+			case 'notifications.testNowSnack': return 'Notif instan dikirim';
+			case 'notifications.testScheduledSnack': return 'Notif muncul 10 detik lagi — tutup app';
+			case 'notifications.inactivityTitle': return 'Kangen belajar? 🌸';
+			case 'notifications.inactivityBody': return 'Kamu belum buka Hikata seharian. Yuk lanjut latihan Hiragana & Katakana biar streak-nya nggak putus!';
+			case 'tutorials.missionTitle': return 'Misi Harian';
+			case 'tutorials.missionDesc': return 'Selesaikan misi harianmu di sini untuk mendapatkan XP tambahan secara gratis!';
+			case 'tutorials.guideTitle': return 'Panduan Huruf';
+			case 'tutorials.guideDesc': return 'Mulai dari sini! Pelajari bentuk dan pelafalan huruf Jepang dengan mudah.';
+			case 'tutorials.moduleTitle': return 'Modul Belajar';
+			case 'tutorials.moduleDesc': return 'Uji kemampuanmu dengan menyelesaikan setiap level kuis ini!';
 			default: return null;
 		}
 	}
@@ -1693,9 +1914,9 @@ extension on Translations {
 extension on _StringsEn {
 	dynamic _flatMapFunction(String path) {
 		switch (path) {
-			case 'common.welcome': return 'Welcome to HI KATA! 🥳';
+			case 'common.welcome': return 'Welcome to HI Kata! 🥳';
 			case 'common.unlockedLevelsRatio': return ({required Object unlocked, required Object total}) => 'Level ${unlocked} of ${total} Unlocked';
-			case 'common.appName': return 'HI KATA';
+			case 'common.appName': return 'HI Kata';
 			case 'common.continueText': return 'CONTINUE';
 			case 'common.cancel': return 'Cancel';
 			case 'common.back': return 'Back';
@@ -1713,7 +1934,7 @@ extension on _StringsEn {
 			case 'common.tip': return 'Tip:';
 			case 'common.reading': return 'Reading';
 			case 'common.memoryTip': return 'Memory Tip';
-			case 'common.japaneseScriptGuide': return 'Japanese Script Guide';
+			case 'common.japaneseScriptGuide': return 'Introduction to Japanese Scripts';
 			case 'common.scriptGuideDesc': return 'Hiragana, Katakana, Dakuten, Yōon & more';
 			case 'common.appDescription': return 'Japanese learning application';
 			case 'common.navHome': return 'Home';
@@ -1724,16 +1945,32 @@ extension on _StringsEn {
 			case 'common.introTablesTitle': return 'Alphabet Intro Tables';
 			case 'common.introTablesDesc': return 'Tap characters to hear their voice pronunciation 🔊';
 			case 'common.startStudyModules': return 'START STUDY MODULES';
-			case 'common.student': return 'HI KATA Learner';
+			case 'common.student': return 'HI Kata Learner';
 			case 'common.close': return 'Close';
 			case 'common.exampleChars': return 'Example Characters:';
 			case 'common.error': return 'An error occurred. Please try again.';
+			case 'common.guideModeSelect': return 'Select Guide Mode';
+			case 'common.guideModeStepTitle': return 'Intro to Japanese Scripts (Step-by-step)';
+			case 'common.guideModeStepDesc': return 'Learn characters step by step';
+			case 'common.guideModeTableTitle': return 'Hiragana & Katakana Table';
+			case 'common.guideModeTableDesc': return 'View all characters comprehensively';
+			case 'common.featureComingSoon': return 'This feature is coming soon!';
+			case 'auth.loginTitle': return 'Welcome to\nHI Kata';
+			case 'auth.registerTitle': return 'Hello,\nNew Learner!';
 			case 'auth.login': return 'Login';
 			case 'auth.register': return 'Register';
 			case 'auth.emailHint': return 'Email Address';
+			case 'auth.sending': return 'Sending...';
 			case 'auth.passwordHint': return 'Password';
 			case 'auth.confirmPasswordHint': return 'Confirm Password';
 			case 'auth.usernameHint': return 'Username';
+			case 'auth.errors.userNotFound': return 'User not found for that email.';
+			case 'auth.errors.wrongPassword': return 'Wrong password.';
+			case 'auth.errors.invalidCredential': return 'Email is not registered (or incorrect password). Please register first.';
+			case 'auth.errors.emailAlreadyInUse': return 'This email is already registered.';
+			case 'auth.errors.invalidEmail': return 'Invalid email format.';
+			case 'auth.errors.weakPassword': return 'Password is too weak (minimum 6 characters).';
+			case 'auth.errors.fallbackError': return 'An error occurred during authentication.';
 			case 'auth.forgotPassword': return 'Forgot password?';
 			case 'auth.dontHaveAccount': return 'Don\'t have an account? ';
 			case 'auth.alreadyHaveAccount': return 'Already have an account? ';
@@ -1831,6 +2068,7 @@ extension on _StringsEn {
 			case 'quiz.levelUnlockedTitle': return '🎉 Congratulations!';
 			case 'quiz.levelUnlockedDesc': return 'The next level has been successfully unlocked.';
 			case 'quiz.levelUnlockedSub': return 'Keep learning to unlock more levels and improve your Japanese reading skills.';
+			case 'quiz.levelUnlocked': return 'Level Unlocked';
 			case 'quiz.continueLearning': return 'Continue Learning';
 			case 'quiz.feedbackOutstanding': return '🌟 Outstanding!';
 			case 'quiz.feedbackGreat': return '🎉 Great!';
@@ -1898,6 +2136,7 @@ extension on _StringsEn {
 			case 'progress.nextReminder': return 'Next Reminder';
 			case 'progress.keepItUpMsg': return 'Keep up your learning spirit!';
 			case 'progress.charactersCount': return ({required Object completed, required Object total}) => '${completed}/${total} characters';
+			case 'progress.totalXP': return 'Total XP';
 			case 'profile.title': return 'My Profile';
 			case 'profile.studyStatistics': return 'Study Statistics';
 			case 'profile.appearance': return 'Appearance';
@@ -1907,6 +2146,7 @@ extension on _StringsEn {
 			case 'profile.deleteAccount': return 'Delete Account';
 			case 'profile.deleteAccountTitle': return 'Delete Account Permanently?';
 			case 'profile.deleteAccountConfirmText': return 'This action cannot be undone. All your study progress, quiz history, streak, and learned characters will be permanently deleted from the system.';
+			case 'profile.sessionExpiredDelete': return 'Session has expired. Please log out and log in again to delete your account.';
 			case 'profile.cancel': return 'Cancel';
 			case 'profile.logout': return 'Log Out';
 			case 'profile.logoutTitle': return 'Logout?';
@@ -1915,7 +2155,7 @@ extension on _StringsEn {
 			case 'profile.deleteDataWarning': return 'All data will be lost permanently';
 			case 'profile.hiraganaQuiz': return 'Hiragana Quiz';
 			case 'profile.katakanaQuiz': return 'Katakana Quiz';
-			case 'profile.defaultUserName': return 'HI KATA Learner';
+			case 'profile.defaultUserName': return 'HI Kata Learner';
 			case 'profile.statistics.currentStreak': return 'Current Streak';
 			case 'profile.statistics.bestStreak': return 'Best Streak';
 			case 'profile.statistics.totalQuiz': return 'Total Quiz';
@@ -1958,8 +2198,17 @@ extension on _StringsEn {
 			case 'language.english': return 'English';
 			case 'language.indonesianDesc': return 'Guide in Indonesian Language';
 			case 'language.englishDesc': return 'Guide in English Language';
+			case 'onboarding.skip': return 'Skip';
+			case 'onboarding.next': return 'Next';
+			case 'onboarding.start': return 'Start';
+			case 'onboarding.page1Title': return 'Welcome to HI Kata';
+			case 'onboarding.page1Desc': return 'Learn Hiragana and Katakana characters with a fun method for beginners.';
+			case 'onboarding.page2Title': return 'Interactive Learning';
+			case 'onboarding.page2Desc': return 'Take fun quizzes and listen to audio pronunciation directly to train your memory.';
+			case 'onboarding.page3Title': return 'Track Your Progress';
+			case 'onboarding.page3Desc': return 'Collect XP every day, maintain daily consistency (Streak), and watch yourself improve!';
 			case 'about.title': return 'About App';
-			case 'about.description': return 'HI KATA helps you learn Hiragana and Katakana through interactive lessons, pronunciation audio, and engaging quizzes.';
+			case 'about.description': return 'HI Kata helps you learn Hiragana and Katakana through interactive lessons, pronunciation audio, and engaging quizzes.';
 			case 'about.tagline': return 'Your Hiragana & Katakana Study Buddy';
 			case 'about.featuresTitle': return 'Key Features';
 			case 'about.featureTable': return 'Hiragana & Katakana Tables';
@@ -1970,6 +2219,7 @@ extension on _StringsEn {
 			case 'about.appInfoTitle': return 'App Information';
 			case 'about.version': return 'App Version';
 			case 'about.developer': return 'App Developer';
+			case 'about.contactDeveloper': return 'Contact Developer';
 			case 'goals.title': return 'Your Learning Goal';
 			case 'goals.subtitle': return 'Let\'s set your daily learning target!';
 			case 'goals.greatChoice': return 'Great choice! You are learning for: ';
@@ -2005,7 +2255,7 @@ extension on _StringsEn {
 			case 'goals.questionSubtitle': return 'Choose one of your main reasons for learning Japanese.';
 			case 'goals.continueBtn': return 'CONTINUE';
 			case 'feedback.title': return 'Learning Experience';
-			case 'feedback.intro': return 'Your review highly helps our team in developing new features and improving study material quality in HI KATA.';
+			case 'feedback.intro': return 'Your review highly helps our team in developing new features and improving study material quality in HI Kata.';
 			case 'feedback.rateUs': return 'How would you rate us?';
 			case 'feedback.firstImpression': return 'Choose your first impression';
 			case 'feedback.commentHint': return 'Write your experience here...';
@@ -2014,7 +2264,7 @@ extension on _StringsEn {
 			case 'feedback.writeSuggestions': return 'Write comments & suggestions';
 			case 'feedback.lastReview': return 'Your Last Review';
 			case 'feedback.thanks': return 'Thank You! ❤️';
-			case 'feedback.thanksBody': return 'Your review is highly valuable for the development of HI KATA!';
+			case 'feedback.thanksBody': return 'Your review is highly valuable for the development of HI Kata!';
 			case 'feedback.tags.fun': return 'Fun';
 			case 'feedback.tags.easy': return 'Easy to Understand';
 			case 'feedback.tags.helpful': return 'Very Helpful';
@@ -2034,6 +2284,24 @@ extension on _StringsEn {
 			case 'missions.lesson': return 'Complete 1 New Lesson';
 			case 'missions.quizMixed': return 'Play 1 Mixed Mode Quiz';
 			case 'missions.streak': return 'Keep a 3-Day Streak';
+			case 'notifications.dailyTitle': return 'Time to Learn Japanese! 📚';
+			case 'notifications.dailyBody': return 'Let\'s take a moment to practice Hiragana & Katakana today.';
+			case 'notifications.testTitle': return 'Test Notif 🔔';
+			case 'notifications.testBody': return 'If this appears, notifications are working!';
+			case 'notifications.testScheduledTitle': return 'Scheduled Test ⏰';
+			case 'notifications.testScheduledBody': return 'This notification was scheduled 10 seconds ago. Close app to test background.';
+			case 'notifications.testNowBtn': return 'Test Notif Now';
+			case 'notifications.testScheduledBtn': return 'Test Scheduled 10s';
+			case 'notifications.testNowSnack': return 'Instant notif sent';
+			case 'notifications.testScheduledSnack': return 'Notif will appear in 10s — close app';
+			case 'notifications.inactivityTitle': return 'Miss studying? 🌸';
+			case 'notifications.inactivityBody': return 'You haven\'t opened Hikata all day. Let\'s keep practicing Hiragana & Katakana so your streak stays alive!';
+			case 'tutorials.missionTitle': return 'Daily Missions';
+			case 'tutorials.missionDesc': return 'Complete your daily missions here to earn extra XP for free!';
+			case 'tutorials.guideTitle': return 'Character Guide';
+			case 'tutorials.guideDesc': return 'Start here! Learn the shapes and pronunciation of Japanese characters easily.';
+			case 'tutorials.moduleTitle': return 'Study Modules';
+			case 'tutorials.moduleDesc': return 'Test your skills by completing each quiz level here!';
 			default: return null;
 		}
 	}

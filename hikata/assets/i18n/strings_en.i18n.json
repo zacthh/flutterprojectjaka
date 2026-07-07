@@ -1,8 +1,8 @@
 {
   "common": {
-    "welcome": "Welcome to HI KATA! 🥳",
+    "welcome": "Welcome to HI Kata! 🥳",
     "unlockedLevelsRatio": "Level ${unlocked} of ${total} Unlocked",
-    "appName": "HI KATA",
+    "appName": "HI Kata",
     "continueText": "CONTINUE",
     "cancel": "Cancel",
     "back": "Back",
@@ -20,7 +20,7 @@
     "tip": "Tip:",
     "reading": "Reading",
     "memoryTip": "Memory Tip",
-    "japaneseScriptGuide": "Japanese Script Guide",
+    "japaneseScriptGuide": "Introduction to Japanese Scripts",
     "scriptGuideDesc": "Hiragana, Katakana, Dakuten, Yōon & more",
     "appDescription": "Japanese learning application",
     "navHome": "Home",
@@ -31,18 +31,36 @@
     "introTablesTitle": "Alphabet Intro Tables",
     "introTablesDesc": "Tap characters to hear their voice pronunciation \ud83d\udd0a",
     "startStudyModules": "START STUDY MODULES",
-    "student": "HI KATA Learner",
+    "student": "HI Kata Learner",
     "close": "Close",
     "exampleChars": "Example Characters:",
-    "error": "An error occurred. Please try again."
+    "error": "An error occurred. Please try again.",
+    "guideModeSelect": "Select Guide Mode",
+    "guideModeStepTitle": "Intro to Japanese Scripts (Step-by-step)",
+    "guideModeStepDesc": "Learn characters step by step",
+    "guideModeTableTitle": "Hiragana & Katakana Table",
+    "guideModeTableDesc": "View all characters comprehensively",
+    "featureComingSoon": "This feature is coming soon!"
   },
   "auth": {
+    "loginTitle": "Welcome to\nHI Kata",
+    "registerTitle": "Hello,\nNew Learner!",
     "login": "Login",
     "register": "Register",
     "emailHint": "Email Address",
+    "sending": "Sending...",
     "passwordHint": "Password",
     "confirmPasswordHint": "Confirm Password",
     "usernameHint": "Username",
+    "errors": {
+      "userNotFound": "User not found for that email.",
+      "wrongPassword": "Wrong password.",
+      "invalidCredential": "Email is not registered (or incorrect password). Please register first.",
+      "emailAlreadyInUse": "This email is already registered.",
+      "invalidEmail": "Invalid email format.",
+      "weakPassword": "Password is too weak (minimum 6 characters).",
+      "fallbackError": "An error occurred during authentication."
+    },
     "forgotPassword": "Forgot password?",
     "dontHaveAccount": "Don't have an account? ",
     "alreadyHaveAccount": "Already have an account? ",
@@ -156,6 +174,7 @@
     "levelUnlockedTitle": "🎉 Congratulations!",
     "levelUnlockedDesc": "The next level has been successfully unlocked.",
     "levelUnlockedSub": "Keep learning to unlock more levels and improve your Japanese reading skills.",
+    "levelUnlocked": "Level Unlocked",
     "continueLearning": "Continue Learning",
     "feedbackOutstanding": "🌟 Outstanding!",
     "feedbackGreat": "🎉 Great!",
@@ -224,7 +243,8 @@
     "studyTime": "Study Time",
     "nextReminder": "Next Reminder",
     "keepItUpMsg": "Keep up your learning spirit!",
-    "charactersCount": "${completed}/${total} characters"
+    "charactersCount": "${completed}/${total} characters",
+    "totalXP": "Total XP"
   },
   "profile": {
     "title": "My Profile",
@@ -236,6 +256,7 @@
     "deleteAccount": "Delete Account",
     "deleteAccountTitle": "Delete Account Permanently?",
     "deleteAccountConfirmText": "This action cannot be undone. All your study progress, quiz history, streak, and learned characters will be permanently deleted from the system.",
+    "sessionExpiredDelete": "Session has expired. Please log out and log in again to delete your account.",
     "cancel": "Cancel",
     "logout": "Log Out",
     "logoutTitle": "Logout?",
@@ -244,7 +265,7 @@
     "deleteDataWarning": "All data will be lost permanently",
     "hiraganaQuiz": "Hiragana Quiz",
     "katakanaQuiz": "Katakana Quiz",
-    "defaultUserName": "HI KATA Learner",
+    "defaultUserName": "HI Kata Learner",
     "statistics": {
       "currentStreak": "Current Streak",
       "bestStreak": "Best Streak",
@@ -298,9 +319,20 @@
     "indonesianDesc": "Guide in Indonesian Language",
     "englishDesc": "Guide in English Language"
   },
+  "onboarding": {
+    "skip": "Skip",
+    "next": "Next",
+    "start": "Start",
+    "page1Title": "Welcome to HI Kata",
+    "page1Desc": "Learn Hiragana and Katakana characters with a fun method for beginners.",
+    "page2Title": "Interactive Learning",
+    "page2Desc": "Take fun quizzes and listen to audio pronunciation directly to train your memory.",
+    "page3Title": "Track Your Progress",
+    "page3Desc": "Collect XP every day, maintain daily consistency (Streak), and watch yourself improve!"
+  },
   "about": {
     "title": "About App",
-    "description": "HI KATA helps you learn Hiragana and Katakana through interactive lessons, pronunciation audio, and engaging quizzes.",
+    "description": "HI Kata helps you learn Hiragana and Katakana through interactive lessons, pronunciation audio, and engaging quizzes.",
     "tagline": "Your Hiragana & Katakana Study Buddy",
     "featuresTitle": "Key Features",
     "featureTable": "Hiragana & Katakana Tables",
@@ -310,7 +342,8 @@
     "featureProgress": "Progress & Level System",
     "appInfoTitle": "App Information",
     "version": "App Version",
-    "developer": "App Developer"
+    "developer": "App Developer",
+    "contactDeveloper": "Contact Developer"
   },
   "goals": {
     "title": "Your Learning Goal",
@@ -350,7 +383,7 @@
   },
   "feedback": {
     "title": "Learning Experience",
-    "intro": "Your review highly helps our team in developing new features and improving study material quality in HI KATA.",
+    "intro": "Your review highly helps our team in developing new features and improving study material quality in HI Kata.",
     "rateUs": "How would you rate us?",
     "firstImpression": "Choose your first impression",
     "commentHint": "Write your experience here...",
@@ -359,7 +392,7 @@
     "writeSuggestions": "Write comments & suggestions",
     "lastReview": "Your Last Review",
     "thanks": "Thank You! ❤️",
-    "thanksBody": "Your review is highly valuable for the development of HI KATA!",
+    "thanksBody": "Your review is highly valuable for the development of HI Kata!",
     "tags": {
       "fun": "Fun",
       "easy": "Easy to Understand",
@@ -387,5 +420,27 @@
     "lesson": "Complete 1 New Lesson",
     "quizMixed": "Play 1 Mixed Mode Quiz",
     "streak": "Keep a 3-Day Streak"
+  },
+  "notifications": {
+    "dailyTitle": "Time to Learn Japanese! 📚",
+    "dailyBody": "Let's take a moment to practice Hiragana & Katakana today.",
+    "testTitle": "Test Notif 🔔",
+    "testBody": "If this appears, notifications are working!",
+    "testScheduledTitle": "Scheduled Test ⏰",
+    "testScheduledBody": "This notification was scheduled 10 seconds ago. Close app to test background.",
+    "testNowBtn": "Test Notif Now",
+    "testScheduledBtn": "Test Scheduled 10s",
+    "testNowSnack": "Instant notif sent",
+    "testScheduledSnack": "Notif will appear in 10s — close app",
+    "inactivityTitle": "Miss studying? 🌸",
+    "inactivityBody": "You haven't opened Hikata all day. Let's keep practicing Hiragana & Katakana so your streak stays alive!"
+  },
+  "tutorials": {
+    "missionTitle": "Daily Missions",
+    "missionDesc": "Complete your daily missions here to earn extra XP for free!",
+    "guideTitle": "Character Guide",
+    "guideDesc": "Start here! Learn the shapes and pronunciation of Japanese characters easily.",
+    "moduleTitle": "Study Modules",
+    "moduleDesc": "Test your skills by completing each quiz level here!"
   }
 }

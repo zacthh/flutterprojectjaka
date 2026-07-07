@@ -1,4 +1,4 @@
-import '../models/model_karakter.dart';
+import '../model/model_karakter.dart';
 import 'data_hiragana.dart';
 import 'data_katakana.dart';
 
@@ -99,9 +99,9 @@ class QuizData {
 
     if (pool.isEmpty) return [];
 
-    final selected = (List<JapaneseCharacter>.from(pool)..shuffle())
-        .take(count)
-        .toList();
+    final selected = (List<JapaneseCharacter>.from(
+      pool,
+    )..shuffle()).take(count).toList();
 
     // Untuk opsi salah, gunakan semua pool yang diketahui user
     // (lebih fair — tidak pakai huruf yang belum dipelajari)

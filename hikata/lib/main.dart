@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:ppkd_b6/firebase_options.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/providers/mission_provider.dart';
-import 'package:ppkd_b6/providers/profile_provider.dart';
-import 'package:ppkd_b6/providers/auth_provider.dart';
-import 'package:ppkd_b6/screen/layar_splash.dart';
-import 'package:ppkd_b6/screen/pengenalan/pilih_bahasa.dart';
-import 'package:ppkd_b6/services/layanan_notifikasi.dart';
-import 'package:ppkd_b6/services/layanan_pelafalan.dart';
-import 'package:ppkd_b6/services/layanan_tema.dart';
-import 'package:ppkd_b6/theme/tema_aplikasi.dart';
+import 'package:ppkd_b6/provider/mission_provider.dart';
+import 'package:ppkd_b6/provider/profile_provider.dart';
+import 'package:ppkd_b6/provider/auth_provider.dart';
+import 'package:ppkd_b6/layar/layar_splash.dart';
+import 'package:ppkd_b6/layar/pengenalan/pilih_bahasa.dart';
+import 'package:ppkd_b6/layanan/layanan_notifikasi.dart';
+import 'package:ppkd_b6/layanan/layanan_pelafalan.dart';
+import 'package:ppkd_b6/layanan/layanan_tema.dart';
+import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -82,7 +82,7 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return MaterialApp(
       debugShowCheckedModeBanner: false,
-      title: 'Hi Kata App',
+      title: TranslationProvider.of(context).translations.common.appName,
       theme: AppThemes.light,
       darkTheme: AppThemes.dark,
       themeMode: ThemeService.themeModeNotifier.value,

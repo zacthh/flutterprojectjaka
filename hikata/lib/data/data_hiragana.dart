@@ -1,4 +1,4 @@
-import '../models/model_karakter.dart';
+import '../model/model_karakter.dart';
 
 class HiraganaData {
   static List<CharacterGroup> groups = [
