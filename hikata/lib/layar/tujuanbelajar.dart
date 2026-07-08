@@ -362,12 +362,14 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                       } else {
                         final currentUser = FirebaseAuth.instance.currentUser;
                         if (currentUser != null) {
-                          navigator.pushReplacement(
+                          navigator.pushAndRemoveUntil(
                             MaterialPageRoute(builder: (_) => const TataUtama()),
+                            (route) => false,
                           );
                         } else {
-                          navigator.pushReplacement(
+                          navigator.pushAndRemoveUntil(
                             MaterialPageRoute(builder: (_) => const LoginScreen()),
+                            (route) => false,
                           );
                         }
                       }

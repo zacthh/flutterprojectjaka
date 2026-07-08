@@ -18,6 +18,7 @@ class KontenGrup extends StatefulWidget {
   final Color activeBgColor;
   final Color cardBgColor;
   final Color cardBorderColor;
+  final VoidCallback? onGoToNextLevel;
 
   const KontenGrup({
     super.key,
@@ -29,6 +30,7 @@ class KontenGrup extends StatefulWidget {
     required this.activeBgColor,
     required this.cardBgColor,
     required this.cardBorderColor,
+    this.onGoToNextLevel,
   });
 
   @override
@@ -297,8 +299,8 @@ class _KontenGrupState extends State<KontenGrup> {
               height: 50,
               child: ElevatedButton(
                 onPressed: isReady
-                    ? () {
-                        Navigator.push(
+                    ? () async {
+                        final result = await Navigator.push(
                           context,
                           MaterialPageRoute(
                             builder: (_) => QuizScreen(
@@ -308,6 +310,9 @@ class _KontenGrupState extends State<KontenGrup> {
                             ),
                           ),
                         );
+                        if (result == true && widget.onGoToNextLevel != null) {
+                          widget.onGoToNextLevel!();
+                        }
                       }
                     : null,
                 style: ElevatedButton.styleFrom(

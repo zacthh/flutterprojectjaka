@@ -1,10 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/provider/auth_provider.dart';
+import 'package:ppkd_b6/provider/provider_autentikasi.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/widget/umum/tombol_gradient.dart';
 import 'package:provider/provider.dart';
 
+import 'package:ppkd_b6/layar/layar_syarat_ketentuan.dart';
 import 'masuk.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -23,6 +24,7 @@ class _RegisterScreenState extends State<RegisterScreen>
   final formKey = GlobalKey<FormState>();
 
   bool _obscurePassword = true;
+  bool _termsAccepted = false;
   bool _obscureConfirm = true;
 
   late AnimationController _animController;
@@ -58,6 +60,17 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   Future<void> register() async {
+    final t = Translations.of(context);
+    if (!_termsAccepted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(t.auth.requireTerms),
+          backgroundColor: Colors.red,
+        ),
+      );
+      return;
+    }
+
     if (formKey.currentState!.validate()) {
       final String name = nameController.text.trim();
       final String email = emailController.text.trim();
@@ -113,7 +126,6 @@ class _RegisterScreenState extends State<RegisterScreen>
   Widget build(BuildContext context) {
     final t = Translations.of(context);
     return Scaffold(
-      resizeToAvoidBottomInset: false,
       body: Container(
         width: double.infinity,
         height: double.infinity,
@@ -160,287 +172,339 @@ class _RegisterScreenState extends State<RegisterScreen>
             SafeArea(
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 24, vertical: 16),
-                child: Column(
-                  children: [
-                    Spacer(flex: 2),
-                    // Header section
-                    FadeTransition(
-                      opacity: _fadeAnim,
+                child: CustomScrollView(
+                  slivers: [
+                    SliverFillRemaining(
+                      hasScrollBody: false,
                       child: Column(
                         children: [
-                          SizedBox(
-                            width: 100,
-                            height: 100,
-                            child: Padding(
-                              padding: EdgeInsets.all(10),
-                              child: Image.asset(
-                                'assets/images/LogoHikata2.png',
-                                fit: BoxFit.contain,
-                              ),
-                            ),
-                          ),
-                          SizedBox(height: 20),
-                          Text(
-                            context.t.auth.registerTitle,
-                            textAlign: TextAlign.center,
-                            style: AppTextStyles.appTitle.copyWith(
-                              fontSize: 26,
-                              letterSpacing: 1.5,
-                              height: 1.3,
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-
-                    Spacer(flex: 3),
-
-                    // Register Card (Highly compact to fit 4 fields + button on 1 screen)
-                    SlideTransition(
-                      position: _slideAnim,
-                      child: FadeTransition(
-                        opacity: _fadeAnim,
-                        child: Container(
-                          padding: EdgeInsets.symmetric(
-                            horizontal: 20,
-                            vertical: 18,
-                          ),
-                          decoration: AppDecorations.cardDecorationOf(context),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              Row(
-                                children: [
-                                  Container(
-                                    width: 4,
-                                    height: 20,
-                                    decoration: BoxDecoration(
-                                      gradient: AppColors.buttonGradient,
-                                      borderRadius: BorderRadius.circular(4),
+                          Spacer(flex: 2),
+                          // Header section
+                          FadeTransition(
+                            opacity: _fadeAnim,
+                            child: Column(
+                              children: [
+                                SizedBox(
+                                  width: 100,
+                                  height: 100,
+                                  child: Padding(
+                                    padding: EdgeInsets.all(10),
+                                    child: Image.asset(
+                                      'assets/images/LogoHikata2.png',
+                                      fit: BoxFit.contain,
                                     ),
                                   ),
-                                  SizedBox(width: 8),
-                                  Text(
-                                    t.auth.register,
-                                    style: AppTextStyles.cardTitle.copyWith(
-                                      fontSize: 20,
-                                    ),
+                                ),
+                                SizedBox(height: 20),
+                                Text(
+                                  context.t.auth.registerTitle,
+                                  textAlign: TextAlign.center,
+                                  style: AppTextStyles.appTitle.copyWith(
+                                    fontSize: 26,
+                                    letterSpacing: 1.5,
+                                    height: 1.3,
                                   ),
-                                ],
-                              ),
-                              SizedBox(height: 14),
+                                ),
+                              ],
+                            ),
+                          ),
 
-                              // Form
-                              Form(
-                                key: formKey,
+                          Spacer(flex: 3),
+
+                          // Register Card (Highly compact to fit 4 fields + button on 1 screen)
+                          SlideTransition(
+                            position: _slideAnim,
+                            child: FadeTransition(
+                              opacity: _fadeAnim,
+                              child: Container(
+                                padding: EdgeInsets.symmetric(
+                                  horizontal: 20,
+                                  vertical: 18,
+                                ),
+                                decoration: AppDecorations.cardDecorationOf(context),
                                 child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
                                   children: [
-                                    // Name Field
-                                    TextFormField(
-                                      controller: nameController,
-                                      textCapitalization:
-                                          TextCapitalization.words,
-                                      style: TextStyle(
-                                        fontFamily: 'Poppins',
-                                        fontSize: 13,
-                                        color: context.hiKata.textPrimary,
-                                      ),
-                                      decoration:
-                                          AppDecorations.fieldDecoration(
-                                            hint: t.auth.usernameHint,
-                                            icon: Icons.person_outline,
+                                    Row(
+                                      children: [
+                                        Container(
+                                          width: 4,
+                                          height: 20,
+                                          decoration: BoxDecoration(
+                                            gradient: AppColors.buttonGradient,
+                                            borderRadius: BorderRadius.circular(4),
                                           ),
-                                      validator: (value) {
-                                        if (value == null ||
-                                            value.trim().isEmpty) {
-                                          return t
-                                              .auth
-                                              .validation
-                                              .usernameEmpty;
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    SizedBox(height: 10),
-
-                                    // Email Field
-                                    TextFormField(
-                                      controller: emailController,
-                                      keyboardType: TextInputType.emailAddress,
-                                      style: TextStyle(
-                                        fontFamily: 'Poppins',
-                                        fontSize: 13,
-                                        color: context.hiKata.textPrimary,
-                                      ),
-                                      decoration:
-                                          AppDecorations.fieldDecoration(
-                                            hint: t.auth.emailHint,
-                                            icon: Icons.email_outlined,
-                                          ),
-                                      validator: (value) {
-                                        if (value == null || value.isEmpty) {
-                                          return t.auth.validation.emailEmpty;
-                                        }
-                                        if (!value.contains('@')) {
-                                          return t.auth.validation.emailInvalid;
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    SizedBox(height: 10),
-
-                                    // Password Field
-                                    TextFormField(
-                                      controller: passwordController,
-                                      obscureText: _obscurePassword,
-                                      style: TextStyle(
-                                        fontFamily: 'Poppins',
-                                        fontSize: 13,
-                                        color: context.hiKata.textPrimary,
-                                      ),
-                                      decoration: AppDecorations.fieldDecoration(
-                                        hint: t.auth.passwordHint,
-                                        icon: Icons.lock_outline,
-                                        suffix: IconButton(
-                                          padding: EdgeInsets.zero,
-                                          constraints: BoxConstraints(),
-                                          icon: Icon(
-                                            _obscurePassword
-                                                ? Icons.visibility_off_outlined
-                                                : Icons.visibility_outlined,
-                                            color: context.hiKata.textMuted,
-                                            size: 18,
-                                          ),
-                                          onPressed: () {
-                                            setState(() {
-                                              _obscurePassword =
-                                                  !_obscurePassword;
-                                            });
-                                          },
                                         ),
-                                      ),
-                                      validator: (value) {
-                                        if (value == null || value.isEmpty) {
-                                          return t
-                                              .auth
-                                              .validation
-                                              .passwordEmpty;
-                                        }
-                                        if (value.length < 6) {
-                                          return t
-                                              .auth
-                                              .validation
-                                              .passwordTooShort;
-                                        }
-                                        return null;
-                                      },
-                                    ),
-                                    SizedBox(height: 10),
-
-                                    // Confirm Password Field
-                                    TextFormField(
-                                      controller: confirmPasswordController,
-                                      obscureText: _obscureConfirm,
-                                      style: TextStyle(
-                                        fontFamily: 'Poppins',
-                                        fontSize: 13,
-                                        color: context.hiKata.textPrimary,
-                                      ),
-                                      decoration: AppDecorations.fieldDecoration(
-                                        hint: t.auth.confirmPasswordHint,
-                                        icon: Icons.lock_outline,
-                                        suffix: IconButton(
-                                          padding: EdgeInsets.zero,
-                                          constraints: BoxConstraints(),
-                                          icon: Icon(
-                                            _obscureConfirm
-                                                ? Icons.visibility_off_outlined
-                                                : Icons.visibility_outlined,
-                                            color: context.hiKata.textMuted,
-                                            size: 18,
+                                        SizedBox(width: 8),
+                                        Text(
+                                          t.auth.register,
+                                          style: AppTextStyles.cardTitle.copyWith(
+                                            fontSize: 20,
                                           ),
-                                          onPressed: () {
-                                            setState(() {
-                                              _obscureConfirm =
-                                                  !_obscureConfirm;
-                                            });
-                                          },
                                         ),
-                                      ),
-                                      validator: (value) {
-                                        if (value == null || value.isEmpty) {
-                                          return t
-                                              .auth
-                                              .validation
-                                              .passwordEmpty;
-                                        }
-                                        if (value != passwordController.text) {
-                                          return t
-                                              .auth
-                                              .validation
-                                              .passwordMismatch;
-                                        }
-                                        return null;
-                                      },
+                                      ],
                                     ),
-                                    SizedBox(height: 18),
+                                    SizedBox(height: 14),
 
-                                    // Submit Button
-                                    TombolGradient(
-                                      label: t.auth.register.toUpperCase(),
-                                      onPressed: register,
+                                    // Form
+                                    Form(
+                                      key: formKey,
+                                      child: Column(
+                                        children: [
+                                          // Name Field
+                                          TextFormField(
+                                            controller: nameController,
+                                            textCapitalization:
+                                                TextCapitalization.words,
+                                            style: TextStyle(
+                                              fontFamily: 'Poppins',
+                                              fontSize: 13,
+                                              color: context.hiKata.textPrimary,
+                                            ),
+                                            decoration:
+                                                AppDecorations.fieldDecoration(
+                                                  context,
+                                                  hint: t.auth.usernameHint,
+                                                  icon: Icons.person_outline,
+                                                ),
+                                            validator: (value) {
+                                              if (value == null ||
+                                                  value.trim().isEmpty) {
+                                                return t
+                                                    .auth
+                                                    .validation
+                                                    .usernameEmpty;
+                                              }
+                                              return null;
+                                            },
+                                          ),
+                                          SizedBox(height: 10),
+
+                                          // Email Field
+                                          TextFormField(
+                                            controller: emailController,
+                                            keyboardType: TextInputType.emailAddress,
+                                            style: TextStyle(
+                                              fontFamily: 'Poppins',
+                                              fontSize: 13,
+                                              color: context.hiKata.textPrimary,
+                                            ),
+                                            decoration:
+                                                AppDecorations.fieldDecoration(
+                                                  context,
+                                                  hint: t.auth.emailHint,
+                                                  icon: Icons.email_outlined,
+                                                ),
+                                            validator: (value) {
+                                              if (value == null || value.isEmpty) {
+                                                return t.auth.validation.emailEmpty;
+                                              }
+                                              if (!value.contains('@')) {
+                                                return t.auth.validation.emailInvalid;
+                                              }
+                                              return null;
+                                            },
+                                          ),
+                                          SizedBox(height: 10),
+
+                                          // Password Field
+                                          TextFormField(
+                                            controller: passwordController,
+                                            obscureText: _obscurePassword,
+                                            style: TextStyle(
+                                              fontFamily: 'Poppins',
+                                              fontSize: 13,
+                                              color: context.hiKata.textPrimary,
+                                            ),
+                                            decoration: AppDecorations.fieldDecoration(
+                                              context,
+                                              hint: t.auth.passwordHint,
+                                              icon: Icons.lock_outline,
+                                              suffix: IconButton(
+                                                padding: EdgeInsets.zero,
+                                                constraints: BoxConstraints(),
+                                                icon: Icon(
+                                                  _obscurePassword
+                                                      ? Icons.visibility_off_outlined
+                                                      : Icons.visibility_outlined,
+                                                  color: context.hiKata.textMuted,
+                                                  size: 18,
+                                                ),
+                                                onPressed: () {
+                                                  setState(() {
+                                                    _obscurePassword =
+                                                        !_obscurePassword;
+                                                  });
+                                                },
+                                              ),
+                                            ),
+                                            validator: (value) {
+                                              if (value == null || value.isEmpty) {
+                                                return t
+                                                    .auth
+                                                    .validation
+                                                    .passwordEmpty;
+                                              }
+                                              if (value.length < 6) {
+                                                return t
+                                                    .auth
+                                                    .validation
+                                                    .passwordTooShort;
+                                              }
+                                              return null;
+                                            },
+                                          ),
+                                          SizedBox(height: 10),
+
+                                          // Confirm Password Field
+                                          TextFormField(
+                                            controller: confirmPasswordController,
+                                            obscureText: _obscureConfirm,
+                                            style: TextStyle(
+                                              fontFamily: 'Poppins',
+                                              fontSize: 13,
+                                              color: context.hiKata.textPrimary,
+                                            ),
+                                            decoration: AppDecorations.fieldDecoration(
+                                              context,
+                                              hint: t.auth.confirmPasswordHint,
+                                              icon: Icons.lock_outline,
+                                              suffix: IconButton(
+                                                padding: EdgeInsets.zero,
+                                                constraints: BoxConstraints(),
+                                                icon: Icon(
+                                                  _obscureConfirm
+                                                      ? Icons.visibility_off_outlined
+                                                      : Icons.visibility_outlined,
+                                                  color: context.hiKata.textMuted,
+                                                  size: 18,
+                                                ),
+                                                onPressed: () {
+                                                  setState(() {
+                                                    _obscureConfirm =
+                                                        !_obscureConfirm;
+                                                  });
+                                                },
+                                              ),
+                                            ),
+                                            validator: (value) {
+                                              if (value == null || value.isEmpty) {
+                                                return t
+                                                    .auth
+                                                    .validation
+                                                    .passwordEmpty;
+                                              }
+                                              if (value != passwordController.text) {
+                                                return t
+                                                    .auth
+                                                    .validation
+                                                    .passwordMismatch;
+                                              }
+                                              return null;
+                                            },
+                                          ),
+                                          SizedBox(height: 8),
+                                          Row(
+                                            children: [
+                                              SizedBox(
+                                                height: 24,
+                                                width: 24,
+                                                child: Checkbox(
+                                                  value: _termsAccepted,
+                                                  onChanged: (val) {
+                                                    setState(() {
+                                                      _termsAccepted = val ?? false;
+                                                    });
+                                                  },
+                                                  activeColor: AppColors.primaryGreen,
+                                                ),
+                                              ),
+                                              const SizedBox(width: 8),
+                                              Expanded(
+                                                child: GestureDetector(
+                                                  onTap: () {
+                                                    Navigator.push(
+                                                      context,
+                                                      MaterialPageRoute(
+                                                        builder: (_) => const TermsAndConditionsScreen(),
+                                                      ),
+                                                    );
+                                                  },
+                                                  child: Text(
+                                                    t.auth.agreeTerms,
+                                                    style: TextStyle(
+                                                      fontFamily: 'Poppins',
+                                                      fontSize: 12,
+                                                      color: AppColors.primaryGreen,
+                                                      decoration: TextDecoration.underline,
+                                                      decorationColor: AppColors.primaryGreen,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
+                                            ],
+                                          ),
+                                          SizedBox(height: 18),
+
+                                          // Submit Button
+                                          TombolGradient(
+                                            label: t.auth.register.toUpperCase(),
+                                            onPressed: register,
+                                          ),
+                                        ],
+                                      ),
                                     ),
                                   ],
                                 ),
                               ),
-                            ],
-                          ),
-                        ),
-                      ),
-                    ),
-
-                    Spacer(flex: 3),
-
-                    // Back to login link
-                    FadeTransition(
-                      opacity: _fadeAnim,
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          Text(
-                            t.auth.alreadyHaveAccount,
-                            style: TextStyle(
-                              fontFamily: 'Poppins',
-                              fontSize: 14,
-                              color: Colors.white70,
                             ),
                           ),
-                          GestureDetector(
-                            onTap: () {
-                              Navigator.pushReplacement(
-                                context,
-                                MaterialPageRoute(
-                                  builder: (_) => LoginScreen(),
+
+                          Spacer(flex: 3),
+
+                          // Back to login link
+                          FadeTransition(
+                            opacity: _fadeAnim,
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.center,
+                              children: [
+                                Text(
+                                  t.auth.alreadyHaveAccount,
+                                  style: TextStyle(
+                                    fontFamily: 'Poppins',
+                                    fontSize: 14,
+                                    color: Colors.white70,
+                                  ),
                                 ),
-                              );
-                            },
-                            child: Text(
-                              t.auth.login,
-                              style: TextStyle(
-                                fontFamily: 'Poppins',
-                                fontSize: 14,
-                                fontWeight: FontWeight.w700,
-                                color: AppColors.accentLight,
-                                decoration: TextDecoration.underline,
-                                decorationColor: AppColors.accentLight,
-                              ),
+                                GestureDetector(
+                                  onTap: () {
+                                    Navigator.pushReplacement(
+                                      context,
+                                      MaterialPageRoute(
+                                        builder: (_) => LoginScreen(),
+                                      ),
+                                    );
+                                  },
+                                  child: Text(
+                                    t.auth.login,
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: AppColors.accentLight,
+                                      decoration: TextDecoration.underline,
+                                      decorationColor: AppColors.accentLight,
+                                    ),
+                                  ),
+                                ),
+                              ],
                             ),
                           ),
+                          Spacer(flex: 1),
                         ],
                       ),
                     ),
-                    Spacer(flex: 1),
                   ],
                 ),
               ),
@@ -453,3 +517,4 @@ class _RegisterScreenState extends State<RegisterScreen>
 }
 
 // ─── Reusable Gradient Button ──────────────────────────────────────────────────
+

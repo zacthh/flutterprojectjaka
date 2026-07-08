@@ -2,11 +2,12 @@ import 'dart:async';
 
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
-import 'package:ppkd_b6/layar/pengenalan/onboarding_screen.dart';
-import 'package:ppkd_b6/layar/pengenalan/pilih_bahasa.dart';
+import 'package:ppkd_b6/layar/pengenalan/layar_onboarding.dart';
+import 'package:ppkd_b6/layar/pengenalan/layar_selamat_datang.dart';
 import 'package:ppkd_b6/layar/alasan_beranda.dart';
 import 'package:ppkd_b6/layar/tata_utama.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
+import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'masuk.dart';
@@ -66,7 +67,7 @@ class _SplashScreenState extends State<SplashScreen>
         } else if (languageSelected) {
           nextScreen = const OnboardingScreen();
         } else {
-          nextScreen = const LanguageSelectScreen();
+          nextScreen = const WelcomeScreen();
         }
 
         if (!mounted) return;
@@ -132,7 +133,7 @@ class _SplashScreenState extends State<SplashScreen>
                         ),
                         SizedBox(height: 4),
                         Text(
-                          'Teman Belajar Hiragana dan Katakana',
+                          context.t.about.tagline,
                           style: AppTextStyles.appSubtitle.copyWith(
                             fontSize: 13,
                             letterSpacing: 0.5,
@@ -168,3 +169,5 @@ class _SplashScreenState extends State<SplashScreen>
     );
   }
 }
+
+

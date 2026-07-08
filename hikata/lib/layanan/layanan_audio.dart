@@ -8,6 +8,7 @@ import 'package:ppkd_b6/gen/strings.g.dart';
 
 class AudioService {
   static final AudioPlayer _audioPlayer = AudioPlayer();
+  static final AudioPlayer _sfxPlayer = AudioPlayer();
   static final FlutterTts _tts = FlutterTts();
   static bool _ttsInitialized = false;
   static Future<void> _initTts() async {
@@ -62,8 +63,6 @@ class AudioService {
 
   static Future<bool> playAudio(String path) async {
     try {
-      await _audioPlayer.stop();
-      await _tts.stop();
       String char = '';
       if (!path.contains('/') && !path.endsWith('.mp3')) {
         char = path;
@@ -72,21 +71,29 @@ class AudioService {
       }
 
       if (char.isNotEmpty) {
+        await _audioPlayer.stop();
+        await _tts.stop();
         await _initTts();
         await _tts.speak(char);
         return true;
       }
+      
+      // For SFX like correct, wrong, win: use dedicated SFX player
       try {
         await rootBundle.load('assets/$path');
       } catch (e) {
         return false;
       }
-      await _audioPlayer.play(AssetSource(path));
+      await _sfxPlayer.stop();
+      await _sfxPlayer.setVolume(1.0);
+      await _sfxPlayer.play(AssetSource(path));
       return true;
     } catch (e) {
       try {
         await rootBundle.load('assets/$path');
-        await _audioPlayer.play(AssetSource(path));
+        await _sfxPlayer.stop();
+        await _sfxPlayer.setVolume(1.0);
+        await _sfxPlayer.play(AssetSource(path));
         return true;
       } catch (_) {
         return false;

@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
-import 'package:ppkd_b6/provider/profile_provider.dart';
+import 'package:ppkd_b6/provider/provider_profil.dart';
+import 'package:ppkd_b6/layar/layar_papan_peringkat.dart';
 
 class HeaderDasbor extends StatelessWidget {
   final ProfileProvider profile;
@@ -78,13 +79,49 @@ class HeaderDasbor extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 16),
-          Wrap(
-            alignment: WrapAlignment.start,
-            spacing: 8,
-            runSpacing: 8,
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildStatPill('🔥', t.days(count: profile.currentStreak)),
-              _buildStatPill('✨', t.xp(count: profile.totalXP)),
+              Wrap(
+                alignment: WrapAlignment.start,
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  _buildStatPill('🔥', t.days(count: profile.currentStreak)),
+                  _buildStatPill('✨', t.xp(count: profile.totalXP)),
+                ],
+              ),
+              InkWell(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => const LayarPapanPeringkat()),
+                  );
+                },
+                borderRadius: BorderRadius.circular(20),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+                  decoration: BoxDecoration(
+                    color: Colors.white.withValues(alpha: 0.2),
+                    borderRadius: BorderRadius.circular(20),
+                  ),
+                  child: Row(
+                    children: [
+                      const Icon(Icons.emoji_events_rounded, color: Color(0xFFFFD700), size: 18),
+                      const SizedBox(width: 6),
+                      Text(
+                        context.t.common.leaderboardRank,
+                        style: const TextStyle(
+                          fontFamily: 'Poppins',
+                          fontWeight: FontWeight.bold,
+                          color: Colors.white,
+                          fontSize: 13,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
             ],
           ),
         ],
@@ -118,3 +155,4 @@ class HeaderDasbor extends StatelessWidget {
     );
   }
 }
+

@@ -6,7 +6,7 @@ import 'package:sqflite/sqflite.dart';
 
 class DatabaseHelper {
   static const String _databaseName = "hikata_database.db";
-  static const int _databaseVersion = 4;
+  static const int _databaseVersion = 5;
 
   // Singleton instance
   DatabaseHelper._privateConstructor();
@@ -68,6 +68,20 @@ class DatabaseHelper {
       await db.execute(
         "ALTER TABLE progress ADD COLUMN level INTEGER DEFAULT 1",
       );
+    }
+    if (oldVersion < 5) {
+      await db.execute('''
+        CREATE TABLE srs_stats (
+          id INTEGER PRIMARY KEY AUTOINCREMENT,
+          user_id INTEGER NOT NULL,
+          character TEXT NOT NULL,
+          correct_count INTEGER DEFAULT 0,
+          wrong_count INTEGER DEFAULT 0,
+          last_reviewed TEXT NOT NULL,
+          FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+          UNIQUE(user_id, character)
+        )
+      ''');
     }
   }
 
@@ -149,6 +163,20 @@ class DatabaseHelper {
         created_at TEXT NOT NULL,
         FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
         UNIQUE(user_id, date, mission_type)
+      )
+    ''');
+
+    // Create srs_stats table
+    await db.execute('''
+      CREATE TABLE srs_stats (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        user_id INTEGER NOT NULL,
+        character TEXT NOT NULL,
+        correct_count INTEGER DEFAULT 0,
+        wrong_count INTEGER DEFAULT 0,
+        last_reviewed TEXT NOT NULL,
+        FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE CASCADE,
+        UNIQUE(user_id, character)
       )
     ''');
   }
@@ -566,5 +594,56 @@ class DatabaseHelper {
       [userId],
     );
     return Sqflite.firstIntValue(result) ?? 0;
+  }
+
+  // ─── SRS HELPER METHODS ──────────────────────────────────────────────────
+
+  Future<void> updateSrsStat(
+    int userId,
+    String character,
+    bool isCorrect,
+  ) async {
+    final db = await database;
+    final nowStr = DateTime.now().toIso8601String();
+
+    final List<Map<String, dynamic>> maps = await db.query(
+      'srs_stats',
+      where: 'user_id = ? AND character = ?',
+      whereArgs: [userId, character],
+    );
+
+    if (maps.isEmpty) {
+      await db.insert('srs_stats', {
+        'user_id': userId,
+        'character': character,
+        'correct_count': isCorrect ? 1 : 0,
+        'wrong_count': isCorrect ? 0 : 1,
+        'last_reviewed': nowStr,
+      });
+    } else {
+      final currentStat = maps.first;
+      final int correctCount = (currentStat['correct_count'] as int?) ?? 0;
+      final int wrongCount = (currentStat['wrong_count'] as int?) ?? 0;
+
+      await db.update(
+        'srs_stats',
+        {
+          'correct_count': isCorrect ? correctCount + 1 : correctCount,
+          'wrong_count': isCorrect ? wrongCount : wrongCount + 1,
+          'last_reviewed': nowStr,
+        },
+        where: 'user_id = ? AND character = ?',
+        whereArgs: [userId, character],
+      );
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getSrsStats(int userId) async {
+    final db = await database;
+    return await db.query(
+      'srs_stats',
+      where: 'user_id = ?',
+      whereArgs: [userId],
+    );
   }
 }

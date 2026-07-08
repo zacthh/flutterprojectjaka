@@ -1,9 +1,13 @@
+import 'dart:convert';
+import 'dart:io';
+
 import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:flutter/foundation.dart';
 
 class FirebaseDataService {
   FirebaseDataService._privateConstructor();
-  static final FirebaseDataService instance = FirebaseDataService._privateConstructor();
+  static final FirebaseDataService instance =
+      FirebaseDataService._privateConstructor();
 
   final FirebaseFirestore _firestore = FirebaseFirestore.instance;
 
@@ -25,9 +29,29 @@ class FirebaseDataService {
 
   Future<void> updateAvatar(String uid, String avatarUrl) async {
     try {
-      await _firestore.collection('users').doc(uid).update({'avatar': avatarUrl});
+      await _firestore.collection('users').doc(uid).update({
+        'avatar': avatarUrl,
+      });
     } catch (e) {
       debugPrint('Error updating avatar: $e');
+    }
+  }
+
+  Future<String?> uploadProfilePicture(String uid, File imageFile) async {
+    try {
+      final bytes = await imageFile.readAsBytes();
+      final base64String = base64Encode(bytes);
+      final dataUrl = 'data:image/jpeg;base64,$base64String';
+
+      // Update firestore photoUrl with Base64 string directly
+      await _firestore.collection('users').doc(uid).update({
+        'photoUrl': dataUrl,
+      });
+
+      return dataUrl;
+    } catch (e) {
+      debugPrint('Error uploading profile picture as base64: $e');
+      return null;
     }
   }
 
@@ -43,6 +67,20 @@ class FirebaseDataService {
 
   Future<Map<String, dynamic>?> getProgress(String uid) async {
     return await getUser(uid); // Progress is stored in the user document
+  }
+
+  Future<List<Map<String, dynamic>>> getTopUsersByXp({int limit = 50}) async {
+    try {
+      final querySnapshot = await _firestore
+          .collection('users')
+          .orderBy('xp', descending: true)
+          .limit(limit)
+          .get();
+      return querySnapshot.docs.map((doc) => doc.data()).toList();
+    } catch (e) {
+      debugPrint('Error getting top users: $e');
+      return [];
+    }
   }
 
   Future<void> addXp(String uid, int xpToAdd) async {
@@ -115,12 +153,16 @@ class FirebaseDataService {
     int total,
   ) async {
     try {
-      await _firestore.collection('users').doc(uid).collection('quiz_history').add({
-        'quiz_type': quizType,
-        'score': score,
-        'total': total,
-        'created_at': FieldValue.serverTimestamp(),
-      });
+      await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('quiz_history')
+          .add({
+            'quiz_type': quizType,
+            'score': score,
+            'total': total,
+            'created_at': FieldValue.serverTimestamp(),
+          });
     } catch (e) {
       debugPrint('Error inserting quiz history: $e');
     }
@@ -128,8 +170,12 @@ class FirebaseDataService {
 
   Future<Map<String, int>> getQuizStats(String uid) async {
     try {
-      final querySnapshot = await _firestore.collection('users').doc(uid).collection('quiz_history').get();
-      
+      final querySnapshot = await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('quiz_history')
+          .get();
+
       int totalCompleted = querySnapshot.docs.length;
       int hiraganaHigh = 0;
       int katakanaHigh = 0;
@@ -168,11 +214,18 @@ class FirebaseDataService {
 
   Future<List<Map<String, dynamic>>> getQuizHistory(String uid) async {
     try {
-      final querySnapshot = await _firestore.collection('users').doc(uid).collection('quiz_history').orderBy('created_at', descending: true).get();
+      final querySnapshot = await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('quiz_history')
+          .orderBy('created_at', descending: true)
+          .get();
       return querySnapshot.docs.map((doc) {
         final data = doc.data();
         if (data['created_at'] is Timestamp) {
-          data['created_at'] = (data['created_at'] as Timestamp).toDate().toIso8601String();
+          data['created_at'] = (data['created_at'] as Timestamp)
+              .toDate()
+              .toIso8601String();
         }
         return data;
       }).toList();
@@ -187,7 +240,7 @@ class FirebaseDataService {
   // ==========================================
 
   Future<Map<String, dynamic>?> getStreak(String uid) async {
-    return await getUser(uid); 
+    return await getUser(uid);
   }
 
   Future<void> updateStreak(
@@ -213,7 +266,11 @@ class FirebaseDataService {
 
   Future<int> markCharacterAsLearned(String uid, String character) async {
     try {
-      final docRef = _firestore.collection('users').doc(uid).collection('learned_characters').doc(character);
+      final docRef = _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('learned_characters')
+          .doc(character);
       final docSnapshot = await docRef.get();
 
       if (!docSnapshot.exists) {
@@ -233,8 +290,14 @@ class FirebaseDataService {
 
   Future<List<String>> getLearnedCharacters(String uid) async {
     try {
-      final querySnapshot = await _firestore.collection('users').doc(uid).collection('learned_characters').get();
-      return querySnapshot.docs.map((doc) => doc.data()['character'] as String).toList();
+      final querySnapshot = await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('learned_characters')
+          .get();
+      return querySnapshot.docs
+          .map((doc) => doc.data()['character'] as String)
+          .toList();
     } catch (e) {
       debugPrint('Error getting learned characters: $e');
       return [];
@@ -243,7 +306,12 @@ class FirebaseDataService {
 
   Future<bool> isCharacterLearned(String uid, String character) async {
     try {
-      final docSnapshot = await _firestore.collection('users').doc(uid).collection('learned_characters').doc(character).get();
+      final docSnapshot = await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('learned_characters')
+          .doc(character)
+          .get();
       return docSnapshot.exists;
     } catch (e) {
       debugPrint('Error checking character learned: $e');
@@ -279,7 +347,11 @@ class FirebaseDataService {
   ) async {
     try {
       final docId = '${date}_$missionType';
-      final docRef = _firestore.collection('users').doc(uid).collection('claimed_missions').doc(docId);
+      final docRef = _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('claimed_missions')
+          .doc(docId);
       final docSnapshot = await docRef.get();
 
       if (!docSnapshot.exists) {
@@ -309,7 +381,9 @@ class FirebaseDataService {
           .collection('claimed_missions')
           .where('date', isEqualTo: date)
           .get();
-      return querySnapshot.docs.map((doc) => doc.data()['mission_type'] as String).toList();
+      return querySnapshot.docs
+          .map((doc) => doc.data()['mission_type'] as String)
+          .toList();
     } catch (e) {
       debugPrint('Error getting claimed missions: $e');
       return [];
@@ -318,7 +392,11 @@ class FirebaseDataService {
 
   Future<int> getTotalMissionXP(String uid) async {
     try {
-      final querySnapshot = await _firestore.collection('users').doc(uid).collection('claimed_missions').get();
+      final querySnapshot = await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('claimed_missions')
+          .get();
       int total = 0;
       for (var doc in querySnapshot.docs) {
         total += (doc.data()['xp_reward'] as num?)?.toInt() ?? 0;
@@ -327,6 +405,100 @@ class FirebaseDataService {
     } catch (e) {
       debugPrint('Error getting total mission XP: $e');
       return 0;
+    }
+  }
+
+  // ==========================================
+  // SRS (Spaced Repetition System)
+  // ==========================================
+
+  Future<void> updateSrsStat(
+    String uid,
+    String character,
+    bool isCorrect,
+  ) async {
+    try {
+      final docRef = _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('srs_stats')
+          .doc(character);
+
+      await _firestore.runTransaction((transaction) async {
+        final snapshot = await transaction.get(docRef);
+
+        if (!snapshot.exists) {
+          transaction.set(docRef, {
+            'character': character,
+            'correct_count': isCorrect ? 1 : 0,
+            'wrong_count': isCorrect ? 0 : 1,
+            'last_reviewed': FieldValue.serverTimestamp(),
+          });
+        } else {
+          final data = snapshot.data()!;
+          final correct = (data['correct_count'] as int?) ?? 0;
+          final wrong = (data['wrong_count'] as int?) ?? 0;
+
+          transaction.update(docRef, {
+            'correct_count': isCorrect ? correct + 1 : correct,
+            'wrong_count': isCorrect ? wrong : wrong + 1,
+            'last_reviewed': FieldValue.serverTimestamp(),
+          });
+        }
+      });
+    } catch (e) {
+      debugPrint('Error updating SRS stats: $e');
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> getSrsStats(String uid) async {
+    try {
+      final querySnapshot = await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('srs_stats')
+          .get();
+      return querySnapshot.docs.map((doc) => doc.data()).toList();
+    } catch (e) {
+      debugPrint('Error getting SRS stats: $e');
+      return [];
+    }
+  }
+
+  // ACHIEVEMENTS
+  // ==========================================
+
+  Future<void> unlockAchievement(String uid, String achievementId) async {
+    try {
+      final docRef = _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('achievements')
+          .doc(achievementId);
+      final snapshot = await docRef.get();
+
+      if (!snapshot.exists) {
+        await docRef.set({
+          'id': achievementId,
+          'unlocked_at': FieldValue.serverTimestamp(),
+        });
+      }
+    } catch (e) {
+      debugPrint('Error unlocking achievement: $e');
+    }
+  }
+
+  Future<List<String>> getUnlockedAchievements(String uid) async {
+    try {
+      final querySnapshot = await _firestore
+          .collection('users')
+          .doc(uid)
+          .collection('achievements')
+          .get();
+      return querySnapshot.docs.map((doc) => doc.id).toList();
+    } catch (e) {
+      debugPrint('Error getting unlocked achievements: $e');
+      return [];
     }
   }
 }

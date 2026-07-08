@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/layar/kuis/layar_kuis.dart';
+import 'package:ppkd_b6/layar/kuis/layar_kuis_kosakata.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/utilitas/animasi_rute.dart';
 
@@ -308,6 +309,24 @@ class _QuizModeSheet extends StatelessWidget {
                     isListening: true,
                     learnedChars: learnedChars,
                   ),
+                ),
+              );
+            },
+          ),
+          const SizedBox(height: 12),
+
+          // Pilihan: Kuis Kosakata
+          _ModeOption(
+            icon: Icons.sort_by_alpha_rounded,
+            title: context.t.quiz.quizVocab,
+            subtitle: context.t.quiz.descQuizVocab,
+            isDark: isDark,
+            onTap: () {
+              Navigator.pop(context);
+              Navigator.push(
+                context,
+                RuteAnimasiBawah(
+                  page: const VocabularyQuizScreen(),
                 ),
               );
             },

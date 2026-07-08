@@ -57,20 +57,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
         child: SafeArea(
           child: Column(
             children: [
-              Align(
-                alignment: Alignment.topRight,
-                child: TextButton(
-                  onPressed: _completeOnboarding,
-                  child: Text(
-                    context.t.onboarding.skip,
-                    style: const TextStyle(
-                      fontFamily: 'Poppins',
-                      color: Colors.white70,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ),
-              ),
+              // Tombol skip dihapus atas permintaan pengguna
               Expanded(
                 child: PageView.builder(
                   controller: _pageController,

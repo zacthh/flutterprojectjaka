@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:cloud_firestore/cloud_firestore.dart';
@@ -27,7 +28,7 @@ class ProfileProvider with ChangeNotifier {
   int scriptGuideLevel = 1;
   int missionXP = 0;
   List<String> learnedCharacters = [];
-
+  List<String> unlockedAchievements = [];
 
   int xp = 0;
   int level = 1;
@@ -134,10 +135,35 @@ class ProfileProvider with ChangeNotifier {
 
     missionXP = await dbHelper.getTotalMissionXP(userId);
     learnedCharacters = await dbHelper.getLearnedCharacters(userId);
+    unlockedAchievements = await dbHelper.getUnlockedAchievements(userId);
 
+    await _checkAchievementsUnlock(userId);
 
     isLoading = false;
     notifyListeners();
+  }
+
+  Future<void> _checkAchievementsUnlock(String userId) async {
+    final List<Map<String, dynamic>> badges = [
+      {'id': 'badge_pemula', 'reqXp': 0},
+      {'id': 'badge_pelajar', 'reqXp': 100},
+      {'id': 'badge_terampil', 'reqXp': 300},
+      {'id': 'badge_ahli', 'reqXp': 800},
+      {'id': 'badge_master', 'reqXp': 2000},
+    ];
+
+    bool newlyUnlocked = false;
+    for (var badge in badges) {
+      if (xp >= (badge['reqXp'] as int) && !unlockedAchievements.contains(badge['id'])) {
+        await FirebaseDataService.instance.unlockAchievement(userId, badge['id'] as String);
+        unlockedAchievements.add(badge['id'] as String);
+        newlyUnlocked = true;
+      }
+    }
+    
+    if (newlyUnlocked) {
+      notifyListeners();
+    }
   }
 
   Future<void> updateAvatar(String newAvatar) async {
@@ -180,6 +206,26 @@ class ProfileProvider with ChangeNotifier {
     await FirebaseDataService.instance.addXp(userId, 20);
     // loadProfileData() reloads scriptGuideLevel/xp/level from DB and notifies.
     await loadProfileData();
+  }
+
+  Future<bool> updateProfilePicture(File imageFile) async {
+    final userId = await ProgressService.getActiveUserId();
+    if (userId == null) return false;
+
+    final dbHelper = FirebaseDataService.instance;
+    final downloadUrl = await dbHelper.uploadProfilePicture(userId, imageFile);
+
+    if (downloadUrl != null) {
+      photoUrl = downloadUrl;
+      try {
+        await FirebaseAuth.instance.currentUser?.updatePhotoURL(downloadUrl);
+      } catch (e) {
+        debugPrint('Error updating FirebaseAuth photoUrl: $e');
+      }
+      notifyListeners();
+      return true;
+    }
+    return false;
   }
 
   /// Resets all in-memory profile state to defaults. Call on logout / account

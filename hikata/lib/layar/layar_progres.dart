@@ -4,15 +4,13 @@
 
 import 'dart:async';
 
-import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/model/model_progres.dart';
-import 'package:ppkd_b6/provider/profile_provider.dart';
 import 'package:ppkd_b6/layanan/layanan_notifikasi.dart';
 import 'package:ppkd_b6/layanan/layanan_progres.dart';
+import 'package:ppkd_b6/model/model_progres.dart';
+import 'package:ppkd_b6/provider/provider_profil.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
-import 'package:ppkd_b6/widget/progres/baris_statistik_progres.dart';
 import 'package:ppkd_b6/widget/progres/kartu_pengingat_belajar.dart';
 import 'package:ppkd_b6/widget/progres/kartu_progres_persen.dart';
 import 'package:ppkd_b6/widget/progres/kartu_streak_progres.dart';
@@ -260,23 +258,47 @@ class _LayarProgresState extends State<LayarProgres> {
 
     return Scaffold(
       backgroundColor: context.hiKata.cardBackground,
-      body: Column(
-        children: [
-          _buildHeader(),
-          Expanded(
-            child: SingleChildScrollView(
-              physics: BouncingScrollPhysics(),
-              padding: const EdgeInsets.only(
-                left: 24,
-                right: 24,
-                top: 20,
-                bottom: 160,
+      body: CustomScrollView(
+        physics: const BouncingScrollPhysics(),
+        slivers: [
+          SliverAppBar(
+            backgroundColor: AppColors.primaryGreen,
+            pinned: true,
+            elevation: 0,
+            centerTitle: true,
+            expandedHeight: 80,
+            collapsedHeight: 70,
+            toolbarHeight: 70,
+            shape: const RoundedRectangleBorder(
+              borderRadius: BorderRadius.vertical(bottom: Radius.circular(30)),
+            ),
+            flexibleSpace: FlexibleSpaceBar(
+              centerTitle: true,
+              titlePadding: const EdgeInsets.only(bottom: 20),
+              title: Text(
+                context.t.progress.learningProgress,
+                style: const TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 22,
+                  fontWeight: FontWeight.w800,
+                  color: Colors.white,
+                ),
               ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.only(
+              left: 24,
+              right: 24,
+              top: 24,
+              bottom: 160,
+            ),
+            sliver: SliverToBoxAdapter(
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  SizedBox(height: 20),
                   KartuStreakProgres(dailyStreak: _progress.dailyStreak),
+                  const SizedBox(height: 24),
                   Row(
                     children: [
                       Expanded(
@@ -288,7 +310,7 @@ class _LayarProgresState extends State<LayarProgres> {
                           icon: 'あ',
                         ),
                       ),
-                      SizedBox(width: 14),
+                      const SizedBox(width: 16),
                       Expanded(
                         child: KartuProgresPersen(
                           title: 'Katakana',
@@ -300,19 +322,19 @@ class _LayarProgresState extends State<LayarProgres> {
                       ),
                     ],
                   ),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 24),
                   _buildKartuStatistik(totalUnlocked),
-                  SizedBox(height: 20),
+                  const SizedBox(height: 32),
                   Text(
                     context.t.progress.studyReminders,
                     style: TextStyle(
                       fontFamily: 'Poppins',
-                      fontSize: 15,
+                      fontSize: 16,
                       fontWeight: FontWeight.w800,
                       color: colors.textPrimary,
                     ),
                   ),
-                  SizedBox(height: 10),
+                  const SizedBox(height: 12),
                   KartuPengingatBelajar(
                     reminderEnabled: _reminderEnabled,
                     reminderHour: _reminderHour,
@@ -322,41 +344,9 @@ class _LayarProgresState extends State<LayarProgres> {
                     onPilihWaktu: () => _selectTime(context),
                     formatWaktu: _formatTime,
                   ),
-                  // ─── TES NOTIF (hanya tampil saat debug) ───
-                  if (kDebugMode) ...[
-                    SizedBox(height: 12),
-                    Wrap(
-                      spacing: 8,
-                      runSpacing: 8,
-                      children: [
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            await NotificationService.showTestNow();
-                            if (!context.mounted) return;
-                            _showSnackbar(context.t.notifications.testNowSnack);
-                          },
-                          icon: const Icon(
-                            Icons.notifications_active,
-                            size: 18,
-                          ),
-                          label: Text(context.t.notifications.testNowBtn),
-                        ),
-                        OutlinedButton.icon(
-                          onPressed: () async {
-                            await NotificationService.showTestScheduled();
-                            if (!context.mounted) return;
-                            _showSnackbar(
-                              context.t.notifications.testScheduledSnack,
-                            );
-                          },
-                          icon: const Icon(Icons.timer_outlined, size: 18),
-                          label: Text(context.t.notifications.testScheduledBtn),
-                        ),
-                      ],
-                    ),
-                  ],
-                  // ─── /TES NOTIF ───
-                  SizedBox(height: 20),
+                  const SizedBox(
+                    height: 40,
+                  ), // Extra space to make it look intentionally scrollable
                 ],
               ),
             ),
@@ -367,63 +357,68 @@ class _LayarProgresState extends State<LayarProgres> {
   }
 
   // ─── Komponen Layar ────────────────────────────────────────────────────────
-  Widget _buildHeader() {
-    return Container(
-      width: double.infinity,
-      padding: EdgeInsets.only(
-        top: MediaQuery.of(context).padding.top + 20,
-        bottom: 20,
-      ),
-      decoration: BoxDecoration(
-        color: AppColors.primaryGreen,
-        borderRadius: const BorderRadius.only(
-          bottomLeft: Radius.circular(30),
-          bottomRight: Radius.circular(30),
-        ),
-      ),
-      child: Center(
-        child: Text(
-          context.t.progress.learningProgress,
-          style: const TextStyle(
-            fontFamily: 'Poppins',
-            fontSize: 22,
-            fontWeight: FontWeight.w800,
-            color: Colors.white,
-          ),
-        ),
-      ),
-    );
-  }
+  // _buildHeader has been replaced by SliverAppBar above
 
   Widget _buildKartuStatistik(int totalUnlocked) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(20),
-      decoration: AppDecorations.cardDecorationOf(context),
-      child: Column(
+      padding: const EdgeInsets.all(16),
+      decoration: AppDecorations.cardDecorationOf(
+        context,
+      ).copyWith(borderRadius: BorderRadius.circular(12)),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceEvenly,
         children: [
-          BarisStatistikProgres(
+          _StatColumn(
             icon: Icons.lock_open_rounded,
             iconColor: AppColors.primaryGreen,
-            label: context.t.progress.totalUnlockedLevels,
             value: '$totalUnlocked',
           ),
-          const Divider(height: 24, thickness: 1.2),
-          BarisStatistikProgres(
+          Container(height: 30, width: 1, color: context.hiKata.divider),
+          _StatColumn(
             icon: Icons.quiz_outlined,
             iconColor: const Color(0xFFE65100),
-            label: context.t.progress.totalQuizzesCompleted,
             value: '${_progress.totalQuizCompleted}',
           ),
-          const Divider(height: 24, thickness: 1.2),
-          BarisStatistikProgres(
+          Container(height: 30, width: 1, color: context.hiKata.divider),
+          _StatColumn(
             icon: Icons.emoji_events_rounded,
             iconColor: const Color(0xFFFFB300),
-            label: context.t.progress.totalXP,
             value: '${context.watch<ProfileProvider>().totalXP}',
           ),
         ],
       ),
+    );
+  }
+}
+
+class _StatColumn extends StatelessWidget {
+  final IconData icon;
+  final Color iconColor;
+  final String value;
+
+  const _StatColumn({
+    required this.icon,
+    required this.iconColor,
+    required this.value,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Icon(icon, color: iconColor, size: 24),
+        const SizedBox(height: 4),
+        Text(
+          value,
+          style: TextStyle(
+            fontFamily: 'Poppins',
+            fontSize: 16,
+            fontWeight: FontWeight.bold,
+            color: context.hiKata.textPrimary,
+          ),
+        ),
+      ],
     );
   }
 }

@@ -4,7 +4,7 @@ import 'package:ppkd_b6/model/model_karakter.dart';
 import 'package:ppkd_b6/layanan/layanan_audio.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:provider/provider.dart';
-import 'package:ppkd_b6/provider/profile_provider.dart';
+import 'package:ppkd_b6/provider/provider_profil.dart';
 
 class LayoutKartuHafalan extends StatefulWidget {
   final CharacterGroup group;
@@ -225,3 +225,4 @@ class _LayoutKartuHafalanState extends State<LayoutKartuHafalan> {
     );
   }
 }
+

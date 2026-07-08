@@ -180,7 +180,7 @@ class _HomeReasonScreenState extends State<HomeReasonScreen>
                                 vertical: 18,
                               ),
                               decoration: BoxDecoration(
-                                color: isSelected ? AppColors.softMint.withValues(alpha: 0.3) : colors.cardBackground,
+                                color: isSelected ? colors.lightBackground : colors.cardBackground,
                                 borderRadius: BorderRadius.circular(20),
                                 border: Border.all(
                                   color: isSelected

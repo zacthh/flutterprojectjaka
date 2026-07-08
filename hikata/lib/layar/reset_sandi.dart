@@ -1,7 +1,7 @@
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/provider/auth_provider.dart';
+import 'package:ppkd_b6/provider/provider_autentikasi.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/widget/umum/tombol_gradient.dart';
 import 'package:provider/provider.dart';
@@ -304,6 +304,7 @@ class _ResetPasswordState extends State<ResetPassword>
                   : Color(0xFF263238),
             ),
             decoration: AppDecorations.fieldDecoration(
+              context,
               hint: Translations.of(context).auth.emailHint,
               icon: Icons.email_outlined,
             ),
@@ -444,3 +445,4 @@ class _ResetPasswordState extends State<ResetPassword>
     );
   }
 }
+

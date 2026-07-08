@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/provider/mission_provider.dart';
-import 'package:ppkd_b6/provider/profile_provider.dart';
+import 'package:ppkd_b6/provider/provider_misi.dart';
+import 'package:ppkd_b6/provider/provider_profil.dart';
 import 'package:ppkd_b6/layanan/layanan_progres.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/utilitas/animasi_rute.dart';
@@ -59,6 +59,7 @@ class _DasborBelajarState extends State<DasborBelajar> {
     TutorialCoachMark(
       targets: _createTargets(),
       colorShadow: Colors.black,
+      hideSkip: true,
       textSkip: context.t.onboarding.skip.toUpperCase(),
       paddingFocus: 10,
       opacityShadow: 0.8,
@@ -384,68 +385,83 @@ class _DasborBelajarState extends State<DasborBelajar> {
     );
   }
 
-  // ─── Grid Modul 2x2 ────────────────────────────────────────────────────────
+  // ─── List Modul Kesamping ──────────────────────────────────────────────────
   Widget _buildGridModul(BuildContext context) {
-    return GridView.count(
-      crossAxisCount: 2,
-      shrinkWrap: true,
-      physics: const NeverScrollableScrollPhysics(),
-      crossAxisSpacing: 16,
-      mainAxisSpacing: 16,
-      childAspectRatio: 0.9,
-      children: [
-        _buildGridItem(
-          title: 'Hiragana',
-          badgeText: 'あ',
-          progressPercent: _hiraganaProgress,
-          accentColor: AppColors.primaryGreen,
-          isLocked: false,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => LayarHiragana()),
-            ).then((_) async {
-              await _loadProgress();
-              if (!context.mounted) return;
-              context.read<MissionProvider>().loadMissions();
-            });
-          },
-        ),
-        _buildGridItem(
-          title: 'Katakana',
-          badgeText: 'ア',
-          progressPercent: _katakanaProgress,
-          accentColor: AppColors.primaryGreen,
-          isLocked: _hiraganaProgress < 1.0,
-          lockedMessage: context.t.quiz.unlockKatakana,
-          onTap: () {
-            Navigator.push(
-              context,
-              MaterialPageRoute(builder: (_) => LayarKatakana()),
-            ).then((_) async {
-              await _loadProgress();
-              if (!context.mounted) return;
-              context.read<MissionProvider>().loadMissions();
-            });
-          },
-        ),
-        _buildGridItem(
-          title: context.t.home.kanji,
-          badgeText: '漢',
-          progressPercent: 0,
-          accentColor: Colors.grey,
-          isLocked: true,
-          onTap: () {},
-        ),
-        _buildGridItem(
-          title: context.t.home.conversation,
-          badgeText: '話',
-          progressPercent: 0,
-          accentColor: Colors.grey,
-          isLocked: true,
-          onTap: () {},
-        ),
-      ],
+    return SizedBox(
+      height: 190, // Taller to accommodate the card contents
+      child: ListView(
+        scrollDirection: Axis.horizontal,
+        physics: const BouncingScrollPhysics(),
+        clipBehavior: Clip.none,
+        children: [
+          SizedBox(
+            width: 160,
+            child: _buildGridItem(
+              title: 'Hiragana',
+              badgeText: 'あ',
+              progressPercent: _hiraganaProgress,
+              accentColor: AppColors.primaryGreen,
+              isLocked: false,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => LayarHiragana()),
+                ).then((_) async {
+                  await _loadProgress();
+                  if (!context.mounted) return;
+                  context.read<MissionProvider>().loadMissions();
+                });
+              },
+            ),
+          ),
+          const SizedBox(width: 16),
+          SizedBox(
+            width: 160,
+            child: _buildGridItem(
+              title: 'Katakana',
+              badgeText: 'ア',
+              progressPercent: _katakanaProgress,
+              accentColor: AppColors.primaryGreen,
+              isLocked: _hiraganaProgress < 1.0,
+              lockedMessage: context.t.quiz.unlockKatakana,
+              onTap: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => LayarKatakana()),
+                ).then((_) async {
+                  await _loadProgress();
+                  if (!context.mounted) return;
+                  context.read<MissionProvider>().loadMissions();
+                });
+              },
+            ),
+          ),
+          const SizedBox(width: 16),
+          SizedBox(
+            width: 160,
+            child: _buildGridItem(
+              title: context.t.home.kanji,
+              badgeText: '漢',
+              progressPercent: 0,
+              accentColor: Colors.grey,
+              isLocked: true,
+              onTap: () {},
+            ),
+          ),
+          const SizedBox(width: 16),
+          SizedBox(
+            width: 160,
+            child: _buildGridItem(
+              title: context.t.home.conversation,
+              badgeText: '話',
+              progressPercent: 0,
+              accentColor: Colors.grey,
+              isLocked: true,
+              onTap: () {},
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -582,3 +598,5 @@ class _DasborBelajarState extends State<DasborBelajar> {
     );
   }
 }
+
+

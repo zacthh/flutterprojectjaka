@@ -1,13 +1,94 @@
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/data/data_panduan_aksara.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/provider/profile_provider.dart';
+import 'package:ppkd_b6/provider/provider_profil.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/widget/belajar/kartu_panduan_aksara.dart';
 import 'package:provider/provider.dart';
 
-class LayarPanduanAksara extends StatelessWidget {
+import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+class LayarPanduanAksara extends StatefulWidget {
   const LayarPanduanAksara({super.key});
+
+  @override
+  State<LayarPanduanAksara> createState() => _LayarPanduanAksaraState();
+}
+
+class _LayarPanduanAksaraState extends State<LayarPanduanAksara> {
+  final GlobalKey _listKey = GlobalKey();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      _checkAndShowTutorial();
+    });
+  }
+
+  Future<void> _checkAndShowTutorial() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hasSeen = prefs.getBool('has_seen_guide_coachmark') ?? false;
+    
+    if (!hasSeen && mounted) {
+      _showTutorial();
+      await prefs.setBool('has_seen_guide_coachmark', true);
+    }
+  }
+
+  void _showTutorial() {
+    TutorialCoachMark(
+      targets: _createTargets(),
+      colorShadow: Colors.black,
+      hideSkip: true,
+      textSkip: context.t.onboarding.skip.toUpperCase(),
+      paddingFocus: 10,
+      opacityShadow: 0.8,
+      onFinish: () {},
+      onSkip: () {
+        return true;
+      },
+    ).show(context: context);
+  }
+
+  List<TargetFocus> _createTargets() {
+    return [
+      TargetFocus(
+        identify: "guide_list",
+        keyTarget: _listKey,
+        alignSkip: Alignment.topRight,
+        shape: ShapeLightFocus.RRect,
+        radius: 20,
+        contents: [
+          TargetContent(
+            align: ContentAlign.bottom,
+            builder: (context, controller) {
+              return Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    context.t.tutorials.guideTabsTitle,
+                    style: const TextStyle(
+                        fontWeight: FontWeight.bold,
+                        color: Colors.white,
+                        fontSize: 20,
+                        fontFamily: 'Poppins'),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    context.t.tutorials.guideTabsDesc,
+                    style: const TextStyle(color: Colors.white, fontFamily: 'Poppins'),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
+    ];
+  }
 
   PanduanItemState _getState(int index, int userLevel) {
     if (index < userLevel - 1) return PanduanItemState.selesai;
@@ -41,6 +122,7 @@ class LayarPanduanAksara extends StatelessWidget {
                         children: [
                           _buildStreakBanner(context),
                           Expanded(
+                            key: _listKey,
                             child: ListView.separated(
                               physics: const BouncingScrollPhysics(),
                               padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
@@ -199,3 +281,4 @@ class LayarPanduanAksara extends StatelessWidget {
     );
   }
 }
+

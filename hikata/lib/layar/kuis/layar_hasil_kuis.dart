@@ -1,10 +1,12 @@
+import 'package:confetti/confetti.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/provider/profile_provider.dart';
+import 'package:ppkd_b6/layanan/layanan_audio.dart';
+import 'package:ppkd_b6/layanan/layanan_progres.dart';
 import 'package:ppkd_b6/layar/kuis/layar_kuis.dart';
 import 'package:ppkd_b6/layar/tata_utama.dart';
-import 'package:ppkd_b6/layanan/layanan_progres.dart';
+import 'package:ppkd_b6/provider/provider_profil.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:provider/provider.dart';
 
@@ -31,10 +33,26 @@ class QuizResultScreen extends StatefulWidget {
 }
 
 class _QuizResultScreenState extends State<QuizResultScreen> {
+  late ConfettiController _confettiController;
+
   @override
   void initState() {
     super.initState();
     _saveHighScore();
+
+    _confettiController = ConfettiController(
+      duration: const Duration(seconds: 3),
+    );
+    if (widget.total > 0 && (widget.score / widget.total) * 100 >= 80) {
+      _confettiController.play();
+      AudioService.playAudio('audio/win.wav');
+    }
+  }
+
+  @override
+  void dispose() {
+    _confettiController.dispose();
+    super.dispose();
   }
 
   Future<void> _saveHighScore() async {
@@ -67,10 +85,12 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
     HapticFeedback.heavyImpact();
 
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final dialogPrimaryColor =
-        isDark ? Color(0xFF81C784) : AppColors.primaryGreen;
-    final dialogSecondaryColor =
-        isDark ? Color(0xFFA5D6A7) : AppColors.secondaryGreen;
+    final dialogPrimaryColor = isDark
+        ? Color(0xFF81C784)
+        : AppColors.primaryGreen;
+    final dialogSecondaryColor = isDark
+        ? Color(0xFFA5D6A7)
+        : AppColors.secondaryGreen;
 
     showGeneralDialog(
       context: context,
@@ -206,39 +226,63 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
 
     return Scaffold(
       backgroundColor: colors.cardBackground,
-      body: Column(
+      body: Stack(
         children: [
-          _buildHeroHasil(context),
-          Expanded(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _buildStatistikCard(context, isDark, colors),
-                  const SizedBox(height: 32),
-                  _buildTombolAksi(context),
-                  const SizedBox(height: 20),
-                  GestureDetector(
-                    onTap: () {
-                      Navigator.of(context).popUntil((route) => route.isFirst);
-                    },
-                    child: Center(
-                      child: Text(
-                        context.t.quiz.resultBackToHome,
-                        style: TextStyle(
-                          fontFamily: 'Poppins',
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                          color: isDark
-                              ? colors.textMuted
-                              : Colors.grey.shade600,
+          Column(
+            children: [
+              _buildHeroHasil(context),
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 24,
+                  ),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildStatistikCard(context, isDark, colors),
+                      const SizedBox(height: 32),
+                      _buildTombolAksi(context),
+                      const SizedBox(height: 20),
+                      GestureDetector(
+                        onTap: () {
+                          Navigator.of(
+                            context,
+                          ).popUntil((route) => route.isFirst);
+                        },
+                        child: Center(
+                          child: Text(
+                            context.t.quiz.resultBackToHome,
+                            style: TextStyle(
+                              fontFamily: 'Poppins',
+                              fontSize: 13,
+                              fontWeight: FontWeight.w600,
+                              color: isDark
+                                  ? colors.textMuted
+                                  : Colors.grey.shade600,
+                            ),
+                          ),
                         ),
                       ),
-                    ),
+                    ],
                   ),
-                ],
+                ),
               ),
+            ],
+          ),
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConfettiWidget(
+              confettiController: _confettiController,
+              blastDirectionality: BlastDirectionality.explosive,
+              shouldLoop: false,
+              colors: const [
+                Colors.green,
+                Colors.blue,
+                Colors.pink,
+                Colors.orange,
+                Colors.purple,
+              ],
             ),
           ),
         ],
@@ -272,8 +316,8 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
             blurRadius: 20,
             spreadRadius: -5,
             offset: Offset(0, 10),
-          )
-        ]
+          ),
+        ],
       ),
       child: Column(
         children: [
@@ -304,15 +348,24 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Row(
                   children: [
-                    const Icon(Icons.star_rounded, color: Colors.amber, size: 20),
+                    const Icon(
+                      Icons.star_rounded,
+                      color: Colors.amber,
+                      size: 20,
+                    ),
                     const SizedBox(width: 6),
                     Text(
                       context.t.quiz.resultXpEarned(xp: _earnedXp),
@@ -328,11 +381,16 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
               ),
               const SizedBox(width: 12),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 10,
+                ),
                 decoration: BoxDecoration(
                   color: Colors.white.withValues(alpha: 0.15),
                   borderRadius: BorderRadius.circular(20),
-                  border: Border.all(color: Colors.white.withValues(alpha: 0.2)),
+                  border: Border.all(
+                    color: Colors.white.withValues(alpha: 0.2),
+                  ),
                 ),
                 child: Row(
                   children: [
@@ -356,7 +414,6 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
       ),
     );
   }
-
 
   Widget _buildStatistikCard(
     BuildContext context,
@@ -492,11 +549,27 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
         Expanded(
           child: GestureDetector(
             onTap: () {
-              Navigator.of(context).popUntil((route) => route.isFirst);
-              // Both level quizzes and the independent "Latihan Cepat" quiz are
-              // launched from DasborBelajar (tab 0). There is no separate quiz
-              // tab anymore, so always return there.
-              TataUtama.of(context)?.setTab(0);
+              if (widget.levelIndex != null) {
+                if (widget.isListening) {
+                  // Selesai seluruh level (normal + listening), beritahu parent untuk go to next level
+                  Navigator.pop(context, true);
+                } else {
+                  // Selesai normal quiz, lanjut ke listening quiz untuk level yang sama
+                  Navigator.pushReplacement(
+                    context,
+                    MaterialPageRoute(
+                      builder: (_) => QuizScreen(
+                        mode: widget.mode,
+                        levelIndex: widget.levelIndex,
+                        isListening: true,
+                      ),
+                    ),
+                  );
+                }
+              } else {
+                Navigator.of(context).popUntil((route) => route.isFirst);
+                TataUtama.of(context)?.setTab(0);
+              }
             },
             child: Container(
               height: 52,
@@ -506,8 +579,8 @@ class _QuizResultScreenState extends State<QuizResultScreen> {
               ),
               child: Center(
                 child: Text(
-                  widget.levelIndex != null 
-                      ? context.t.quiz.continueLearning 
+                  widget.levelIndex != null
+                      ? context.t.quiz.continueLearning
                       : context.t.quiz.resultOtherQuiz,
                   style: const TextStyle(
                     fontFamily: 'Poppins',

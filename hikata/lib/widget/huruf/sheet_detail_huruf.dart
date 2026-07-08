@@ -3,6 +3,7 @@ import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/model/model_karakter.dart';
 import 'package:ppkd_b6/layanan/layanan_audio.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
+import 'package:ppkd_b6/layar/pembelajaran/layar_latihan_menulis.dart';
 
 class SheetDetailHuruf extends StatelessWidget {
   final JapaneseCharacter character;
@@ -25,8 +26,9 @@ class SheetDetailHuruf extends StatelessWidget {
 
     return Padding(
       padding: EdgeInsets.all(28),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
         children: [
           Container(
             width: 40,
@@ -37,8 +39,8 @@ class SheetDetailHuruf extends StatelessWidget {
             ),
           ),
           SizedBox(height: 24),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
+          Stack(
+            alignment: Alignment.center,
             children: [
               Container(
                 width: 120,
@@ -69,16 +71,19 @@ class SheetDetailHuruf extends StatelessWidget {
                   ),
                 ),
               ),
-              SizedBox(width: 16),
-              IconButton(
-                icon: Icon(
-                  Icons.volume_up_rounded,
-                  color: accentColor,
-                  size: 36,
-                ),
-                onPressed: () => AudioService.playAudioWithFeedback(
-                  context,
-                  character.effectiveAudioPath,
+              Positioned(
+                bottom: 2,
+                right: 2,
+                child: IconButton(
+                  icon: Icon(
+                    Icons.volume_up_rounded,
+                    color: Colors.white.withValues(alpha: 0.8),
+                    size: 26,
+                  ),
+                  onPressed: () => AudioService.playAudioWithFeedback(
+                    context,
+                    character.effectiveAudioPath,
+                  ),
                 ),
               ),
             ],
@@ -146,7 +151,43 @@ class SheetDetailHuruf extends StatelessWidget {
             ),
           ],
           SizedBox(height: 24),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              onPressed: () {
+                Navigator.pop(context); // Tutup sheet
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(
+                    builder: (_) => LayarLatihanMenulis(
+                      hurufJepang: character.character,
+                      romaji: character.romaji,
+                    ),
+                  ),
+                );
+              },
+              icon: Icon(Icons.edit_rounded, color: Colors.white),
+              label: Text(
+                context.t.common.writingPractice,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+              style: ElevatedButton.styleFrom(
+                backgroundColor: accentColor,
+                padding: EdgeInsets.symmetric(vertical: 14),
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                elevation: 0,
+              ),
+            ),
+          ),
+          SizedBox(height: 16),
         ],
+      ),
       ),
     );
   }

@@ -22,45 +22,47 @@ class KartuProgresPersen extends StatelessWidget {
   Widget build(BuildContext context) {
     final colors = context.hiKata;
     return Container(
-      padding: EdgeInsets.all(16),
-      decoration: AppDecorations.cardDecorationOf(context),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+      decoration: AppDecorations.cardDecorationOf(context).copyWith(
+        borderRadius: BorderRadius.circular(12),
+      ),
       child: Column(
         children: [
           Container(
-            width: 44,
-            height: 44,
+            width: 36,
+            height: 36,
             decoration: BoxDecoration(color: badgeBg, shape: BoxShape.circle),
             child: Center(
               child: Text(
                 icon,
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 18,
                   fontWeight: FontWeight.bold,
                   color: accentColor,
                 ),
               ),
             ),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 8),
           Text(
             title,
             style: TextStyle(
               fontFamily: 'Poppins',
-              fontSize: 14,
+              fontSize: 12,
               fontWeight: FontWeight.w800,
               color: accentColor,
             ),
           ),
-          SizedBox(height: 8),
+          const SizedBox(height: 8),
           Stack(
             alignment: Alignment.center,
             children: [
               SizedBox(
-                width: 80,
-                height: 80,
+                width: 50,
+                height: 50,
                 child: CircularProgressIndicator(
                   value: progress,
-                  strokeWidth: 8,
+                  strokeWidth: 5,
                   backgroundColor: colors.progressTrack,
                   valueColor: AlwaysStoppedAnimation<Color>(accentColor),
                 ),
@@ -69,14 +71,14 @@ class KartuProgresPersen extends StatelessWidget {
                 '${(progress * 100).toInt()}%',
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 14,
+                  fontSize: 11,
                   fontWeight: FontWeight.bold,
                   color: accentColor,
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 10),
           Text(
             context.t.progress.charactersCount(
               completed: (progress * 46).round(),
@@ -84,7 +86,7 @@ class KartuProgresPersen extends StatelessWidget {
             ),
             style: TextStyle(
               fontFamily: 'Poppins',
-              fontSize: 11,
+              fontSize: 10,
               fontWeight: FontWeight.w600,
               color: Theme.of(context).brightness == Brightness.dark
                   ? colors.textMuted

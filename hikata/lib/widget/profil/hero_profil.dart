@@ -1,12 +1,123 @@
+import 'dart:io';
+import 'dart:convert';
 import 'package:flutter/material.dart';
+import 'package:image_picker/image_picker.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/provider/profile_provider.dart';
+import 'package:ppkd_b6/provider/provider_profil.dart';
+import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:provider/provider.dart';
 
-class HeroProfil extends StatelessWidget {
+class HeroProfil extends StatefulWidget {
   final List<String> avatars;
+  final Key? avatarKey;
 
-  const HeroProfil({super.key, required this.avatars});
+  const HeroProfil({super.key, required this.avatars, this.avatarKey});
+
+  @override
+  State<HeroProfil> createState() => _HeroProfilState();
+}
+
+class _HeroProfilState extends State<HeroProfil> {
+  bool _isUploading = false;
+
+  Future<void> _pickImage(ImageSource source) async {
+    Navigator.pop(context); // Close bottom sheet
+    final profileProvider = context.read<ProfileProvider>();
+    try {
+      final picker = ImagePicker();
+      final pickedFile = await picker.pickImage(
+        source: source,
+        maxWidth: 200,
+        maxHeight: 200,
+        imageQuality: 50,
+      );
+
+      if (pickedFile != null) {
+        setState(() {
+          _isUploading = true;
+        });
+        
+        final success = await profileProvider.updateProfilePicture(File(pickedFile.path));
+      
+      if (mounted) {
+        setState(() {
+          _isUploading = false;
+        });
+        
+        if (!mounted) return;
+        
+        if (success) {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Foto profil berhasil diperbarui!')),
+          );
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Gagal. Pastikan koneksi lancar dan Firebase Storage Rules sudah mengizinkan upload (allow read, write).'), backgroundColor: Colors.red, duration: Duration(seconds: 4)),
+          );
+        }
+        }
+      }
+    } catch (e) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Terjadi kesalahan: $e'), backgroundColor: Colors.red),
+        );
+      }
+    }
+  }
+
+  void _showPickerBottomSheet() {
+    final colors = context.hiKata;
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: colors.cardBackground,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
+      ),
+      builder: (context) {
+        return SafeArea(
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const SizedBox(height: 12),
+              Container(
+                width: 40,
+                height: 4,
+                decoration: BoxDecoration(
+                  color: colors.divider,
+                  borderRadius: BorderRadius.circular(2),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                context.t.profile.chooseAvatar,
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                  color: colors.textPrimary,
+                ),
+              ),
+              const SizedBox(height: 12),
+              ListTile(
+                leading: const Icon(Icons.camera_alt_rounded, color: Color(0xFF2E9E5B)),
+                title: Text('Ambil dari Kamera', style: TextStyle(fontFamily: 'Poppins', color: colors.textPrimary)),
+                onTap: () => _pickImage(ImageSource.camera),
+              ),
+              ListTile(
+                leading: const Icon(Icons.photo_library_rounded, color: Color(0xFF2E9E5B)),
+                title: Text('Pilih dari Galeri', style: TextStyle(fontFamily: 'Poppins', color: colors.textPrimary)),
+                onTap: () => _pickImage(ImageSource.gallery),
+              ),
+              const SizedBox(height: 20),
+            ],
+          ),
+        );
+      },
+    );
+  }
+
+
 
   @override
   Widget build(BuildContext context) {
@@ -48,15 +159,48 @@ class HeroProfil extends StatelessWidget {
           SizedBox(height: 16),
           Row(
             children: [
-              CircleAvatar(
-                radius: 36,
-                backgroundColor: Colors.white24,
-                backgroundImage: profileProvider.photoUrl != null && profileProvider.photoUrl!.isNotEmpty
-                    ? NetworkImage(profileProvider.photoUrl!)
-                    : null,
-                child: (profileProvider.photoUrl == null || profileProvider.photoUrl!.isEmpty)
-                    ? const Icon(Icons.person, color: Colors.white, size: 40)
-                    : null,
+              GestureDetector(
+                key: widget.avatarKey,
+                onTap: _isUploading ? null : _showPickerBottomSheet,
+                child: Stack(
+                  children: [
+                    CircleAvatar(
+                      radius: 36,
+                      backgroundColor: Colors.white24,
+                      backgroundImage: profileProvider.photoUrl != null && profileProvider.photoUrl!.isNotEmpty
+                          ? (profileProvider.photoUrl!.startsWith('data:image') 
+                              ? MemoryImage(base64Decode(profileProvider.photoUrl!.split(',').last)) as ImageProvider
+                              : NetworkImage('${profileProvider.photoUrl}${profileProvider.photoUrl!.contains('?') ? '&' : '?'}v=${DateTime.now().millisecondsSinceEpoch}'))
+                          : null,
+                      child: (profileProvider.photoUrl == null || profileProvider.photoUrl!.isEmpty)
+                          ? const Icon(Icons.person, color: Colors.white, size: 40)
+                          : null,
+                    ),
+                    if (_isUploading)
+                      const Positioned.fill(
+                        child: Center(
+                          child: CircularProgressIndicator(color: Colors.white),
+                        ),
+                      )
+                    else
+                      Positioned(
+                        bottom: 0,
+                        right: 0,
+                        child: Container(
+                          padding: const EdgeInsets.all(4),
+                          decoration: const BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                          ),
+                          child: const Icon(
+                            Icons.camera_alt_rounded,
+                            size: 14,
+                            color: Color(0xFF2E9E5B),
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
               ),
               SizedBox(width: 16),
               Expanded(
@@ -108,3 +252,4 @@ class HeroProfil extends StatelessWidget {
     );
   }
 }
+

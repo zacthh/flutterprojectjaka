@@ -4,8 +4,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:ppkd_b6/data/data_kuis.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/layar/kuis/layar_hasil_kuis.dart';
 import 'package:ppkd_b6/layanan/layanan_audio.dart';
+import 'package:ppkd_b6/layanan/layanan_progres.dart';
+import 'package:ppkd_b6/layar/kuis/layar_hasil_kuis.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 
 class QuizScreen extends StatefulWidget {
@@ -133,8 +134,13 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
 
     HapticFeedback.heavyImpact();
     if (isCorrect) {
-      SystemSound.play(SystemSoundType.click);
+      AudioService.playAudio('audio/correct.wav');
+    } else {
+      AudioService.playAudio('audio/wrong.wav');
     }
+
+    // Rekam statistik SRS
+    ProgressService.updateSrsStat(_current.questionChar, isCorrect);
 
     setState(() {
       _selectedOption = index;
@@ -371,7 +377,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
             SizedBox(height: 28),
 
             // Answer options
-            ...List.generate(4, (i) {
+            ...List.generate(_current.options.length, (i) {
               final isSelected = _selectedOption == i;
               final isCorrect = i == _current.correctIndex;
               final isWrong = _answered && isSelected && !isCorrect;

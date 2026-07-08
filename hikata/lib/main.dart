@@ -3,9 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
 import 'package:ppkd_b6/firebase_options.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/provider/mission_provider.dart';
-import 'package:ppkd_b6/provider/profile_provider.dart';
-import 'package:ppkd_b6/provider/auth_provider.dart';
+import 'package:ppkd_b6/provider/provider_misi.dart';
+import 'package:ppkd_b6/provider/provider_profil.dart';
+import 'package:ppkd_b6/provider/provider_autentikasi.dart';
 import 'package:ppkd_b6/layar/layar_splash.dart';
 import 'package:ppkd_b6/layar/pengenalan/pilih_bahasa.dart';
 import 'package:ppkd_b6/layanan/layanan_notifikasi.dart';
@@ -93,3 +93,6 @@ class _MyAppState extends State<MyApp> with WidgetsBindingObserver {
     );
   }
 }
+
+
+

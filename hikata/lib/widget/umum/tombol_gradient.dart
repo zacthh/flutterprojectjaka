@@ -7,12 +7,14 @@ class TombolGradient extends StatefulWidget {
   final String label;
   final VoidCallback onPressed;
   final double height;
+  final bool isLoading;
 
   const TombolGradient({
     super.key,
     required this.label,
     required this.onPressed,
     this.height = 48,
+    this.isLoading = false,
   });
 
   @override
@@ -33,7 +35,7 @@ class _TombolGradientState extends State<TombolGradient>
     );
     _scaleAnim = Tween<double>(
       begin: 1,
-      end: 0.97,
+      end: 0.95,
     ).animate(CurvedAnimation(parent: _ctrl, curve: Curves.easeInOut));
   }
 
@@ -48,18 +50,27 @@ class _TombolGradientState extends State<TombolGradient>
     return ScaleTransition(
       scale: _scaleAnim,
       child: GestureDetector(
-        onTapDown: (_) => _ctrl.forward(),
-        onTapUp: (_) {
+        onTapDown: widget.isLoading ? null : (_) => _ctrl.forward(),
+        onTapUp: widget.isLoading ? null : (_) {
           _ctrl.reverse();
           widget.onPressed();
         },
-        onTapCancel: () => _ctrl.reverse(),
+        onTapCancel: widget.isLoading ? null : () => _ctrl.reverse(),
         child: Container(
           width: double.infinity,
           height: widget.height,
           decoration: AppDecorations.gradientButton,
           child: Center(
-            child: Text(widget.label, style: AppTextStyles.buttonText),
+            child: widget.isLoading 
+                ? const SizedBox(
+                    width: 24,
+                    height: 24,
+                    child: CircularProgressIndicator(
+                      strokeWidth: 3,
+                      valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                    ),
+                  )
+                : Text(widget.label, style: AppTextStyles.buttonText),
           ),
         ),
       ),

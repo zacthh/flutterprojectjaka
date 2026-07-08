@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:ppkd_b6/layar/layar_profil.dart';
 import 'package:ppkd_b6/layar/layar_progres.dart';
 import 'package:ppkd_b6/layar/pembelajaran/dasbor_belajar.dart';
+import 'package:ppkd_b6/layar/kamus/layar_kamus.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 
@@ -22,23 +23,22 @@ class StateTataUtama extends State<TataUtama> {
     });
   }
 
-  late final List<Widget> _screens;
-  @override
-  void initState() {
-    super.initState();
-    _screens = [
-      const DasborBelajar(),
-      LayarProgres(),
-      LayarProfil(),
-    ];
-  }
+  int get currentIndex => _currentIndex;
 
   @override
   Widget build(BuildContext context) {
     final colors = context.hiKata;
     return Scaffold(
       extendBody: true,
-      body: IndexedStack(index: _currentIndex, children: _screens),
+      body: IndexedStack(
+        index: _currentIndex,
+        children: const [
+          DasborBelajar(),
+          LayarKamus(),
+          LayarProgres(),
+          LayarProfil(),
+        ],
+      ),
       bottomNavigationBar: SafeArea(
         child: Container(
           margin: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
@@ -70,17 +70,24 @@ class StateTataUtama extends State<TataUtama> {
                 colors: colors,
               ),
               _buildNavItem(
+                icon: Icons.menu_book_outlined,
+                activeIcon: Icons.menu_book_rounded,
+                label: Translations.of(context).common.navDictionary,
+                index: 1,
+                colors: colors,
+              ),
+              _buildNavItem(
                 icon: Icons.bar_chart_outlined,
                 activeIcon: Icons.bar_chart_rounded,
                 label: Translations.of(context).common.navProgress,
-                index: 1,
+                index: 2,
                 colors: colors,
               ),
               _buildNavItem(
                 icon: Icons.person_outline_rounded,
                 activeIcon: Icons.person_rounded,
                 label: Translations.of(context).common.navProfile,
-                index: 2,
+                index: 3,
                 colors: colors,
               ),
             ],

@@ -208,6 +208,21 @@ class ProgressService {
     }
     return false;
   }
+
+  static Future<void> updateSrsStat(String character, bool isCorrect) async {
+    final userId = await getActiveUserId();
+    if (userId != null) {
+      await FirebaseDataService.instance.updateSrsStat(userId, character, isCorrect);
+    }
+  }
+
+  static Future<List<Map<String, dynamic>>> getSrsStats() async {
+    final userId = await getActiveUserId();
+    if (userId != null) {
+      return await FirebaseDataService.instance.getSrsStats(userId);
+    }
+    return [];
+  }
 }
 
 extension _IntPad on int {

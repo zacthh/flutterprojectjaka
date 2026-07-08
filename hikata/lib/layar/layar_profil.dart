@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/layanan/firebase_data_service.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/provider/profile_provider.dart';
-import 'package:ppkd_b6/provider/auth_provider.dart';
+import 'package:ppkd_b6/provider/provider_profil.dart';
+import 'package:ppkd_b6/provider/provider_autentikasi.dart';
 import 'package:firebase_auth/firebase_auth.dart' hide AuthProvider;
-import 'package:ppkd_b6/layar/tentang/about_app_screen.dart';
+import 'package:ppkd_b6/layar/tentang/layar_tentang_aplikasi.dart';
 import 'package:ppkd_b6/layar/layar_pengalaman.dart';
 import 'package:ppkd_b6/layar/masuk.dart';
 import 'package:ppkd_b6/layar/reset_sandi.dart';
@@ -13,8 +13,10 @@ import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/widget/profil/hero_profil.dart';
 import 'package:ppkd_b6/widget/profil/tombol_keluar_akun.dart';
 import 'package:ppkd_b6/widget/tema/pemilih_mode_tema.dart';
+import 'package:ppkd_b6/layar/tata_utama.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 class LayarProfil extends StatefulWidget {
   const LayarProfil({super.key});
@@ -25,6 +27,86 @@ class LayarProfil extends StatefulWidget {
 
 class _LayarProfilState extends State<LayarProfil> {
   final List<String> _avatars = ['🐼', '🍣', '🍡', '🦊', '🐱'];
+  final GlobalKey _avatarKey = GlobalKey();
+  final GlobalKey _settingsKey = GlobalKey();
+  bool _hasCheckedTutorial = false;
+
+  Future<void> _checkTutorial() async {
+    final prefs = await SharedPreferences.getInstance();
+    final hasSeen = prefs.getBool('has_seen_profil_coachmark') ?? false;
+
+    if (!hasSeen && mounted) {
+      _showTutorial();
+      await prefs.setBool('has_seen_profil_coachmark', true);
+    }
+  }
+
+  void _showTutorial() {
+    TutorialCoachMark(
+      targets: [
+        TargetFocus(
+          identify: "avatar",
+          keyTarget: _avatarKey,
+          alignSkip: Alignment.bottomRight,
+          contents: [
+            TargetContent(
+              align: ContentAlign.bottom,
+              builder: (context, controller) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.t.tutorials.profileAvatarTitle,
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 20),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      context.t.tutorials.profileAvatarDesc,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+        TargetFocus(
+          identify: "settings",
+          keyTarget: _settingsKey,
+          shape: ShapeLightFocus.RRect,
+          alignSkip: Alignment.topRight,
+          contents: [
+            TargetContent(
+              align: ContentAlign.top,
+              builder: (context, controller) {
+                return Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.t.tutorials.profileSettingsTitle,
+                      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 20),
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      context.t.tutorials.profileSettingsDesc,
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ],
+                );
+              },
+            ),
+          ],
+        ),
+      ],
+      colorShadow: AppColors.primaryGreen,
+      hideSkip: true,
+      textSkip: context.t.onboarding.skip.toUpperCase(),
+      paddingFocus: 10,
+      opacityShadow: 0.8,
+    ).show(context: context);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -41,15 +123,27 @@ class _LayarProfilState extends State<LayarProfil> {
       );
     }
 
+    final isVisible = TataUtama.of(context)?.currentIndex == 3;
+
+    if (isVisible && !_hasCheckedTutorial && !profileProvider.isLoading) {
+      _hasCheckedTutorial = true;
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _checkTutorial();
+      });
+    }
+
     return Scaffold(
       backgroundColor: colors.cardBackground,
       body: Column(
         children: [
-          HeroProfil(avatars: _avatars),
+          HeroProfil(
+            avatars: _avatars,
+            avatarKey: _avatarKey,
+          ),
           Expanded(
             child: SingleChildScrollView(
               physics: const BouncingScrollPhysics(),
-              padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+              padding: const EdgeInsets.only(left: 24, right: 24, top: 32, bottom: 120),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -75,6 +169,7 @@ class _LayarProfilState extends State<LayarProfil> {
 
                   // ─── INFO & FEEDBACK ───
                   Container(
+                    key: _settingsKey,
                     width: double.infinity,
                     decoration: BoxDecoration(
                       color: colors.cardBackground,
@@ -151,6 +246,44 @@ class _LayarProfilState extends State<LayarProfil> {
                           child: InkWell(
                             onTap: () => Navigator.push(
                               context,
+                              MaterialPageRoute(builder: (_) => const ResetPassword()),
+                            ),
+                            child: Padding(
+                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
+                              child: Row(
+                                children: [
+                                  Icon(
+                                    Icons.lock_reset_rounded,
+                                    color: AppColors.primaryGreen,
+                                    size: 22,
+                                  ),
+                                  const SizedBox(width: 16),
+                                  Text(
+                                    context.t.auth.resetPasswordTitle,
+                                    style: TextStyle(
+                                      fontFamily: 'Poppins',
+                                      fontSize: 14,
+                                      fontWeight: FontWeight.w700,
+                                      color: colors.textPrimary,
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                        Divider(
+                          height: 1,
+                          thickness: 1,
+                          color: colors.divider,
+                          indent: 20,
+                          endIndent: 20,
+                        ),
+                        Material(
+                          color: Colors.transparent,
+                          child: InkWell(
+                            onTap: () => Navigator.push(
+                              context,
                               MaterialPageRoute(builder: (_) => const ExperienceScreen()),
                             ),
                             child: Padding(
@@ -187,6 +320,7 @@ class _LayarProfilState extends State<LayarProfil> {
                         Material(
                           color: Colors.transparent,
                           child: InkWell(
+                            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
                             onTap: () => Navigator.push(
                               context,
                               MaterialPageRoute(builder: (_) => const AboutAppScreen()),
@@ -214,51 +348,14 @@ class _LayarProfilState extends State<LayarProfil> {
                               ),
                             ),
                           ),
-                        ),
-                        Divider(
-                          height: 1,
-                          thickness: 1,
-                          color: colors.divider,
-                          indent: 20,
-                          endIndent: 20,
-                        ),
-                        Material(
-                          color: Colors.transparent,
-                          child: InkWell(
-                            borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-                            onTap: () => Navigator.push(
-                              context,
-                              MaterialPageRoute(builder: (_) => const ResetPassword()),
-                            ),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 20),
-                              child: Row(
-                                children: [
-                                  Icon(
-                                    Icons.lock_reset_rounded,
-                                    color: AppColors.primaryGreen,
-                                    size: 22,
-                                  ),
-                                  const SizedBox(width: 16),
-                                  Text(
-                                    context.t.auth.resetPasswordTitle,
-                                    style: TextStyle(
-                                      fontFamily: 'Poppins',
-                                      fontSize: 14,
-                                      fontWeight: FontWeight.w700,
-                                      color: colors.textPrimary,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          ),
-                        ),
+                        )
                       ],
                     ),
                   ),
 
                   const SizedBox(height: 40),
+
+
 
                   // ─── HAPUS AKUN ───
                   Text(
@@ -621,3 +718,6 @@ class _LanguageOption extends StatelessWidget {
     );
   }
 }
+
+
+

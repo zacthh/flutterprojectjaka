@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/widget/umum/tombol_lanjut.dart';
-import 'package:ppkd_b6/layar/pengenalan/onboarding_screen.dart';
+import 'package:ppkd_b6/layar/pengenalan/layar_onboarding.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ppkd_b6/layar/masuk.dart';
@@ -326,4 +326,5 @@ class _LanguageCard extends StatelessWidget {
     );
   }
 }
+
 

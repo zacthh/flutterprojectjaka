@@ -3,7 +3,7 @@ import 'package:ppkd_b6/data/data_panduan_aksara.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/widget/belajar/sheet_panduan_aksara.dart';
 import 'package:provider/provider.dart';
-import 'package:ppkd_b6/provider/profile_provider.dart';
+import 'package:ppkd_b6/provider/provider_profil.dart';
 
 enum PanduanItemState { selesai, tersedia, terkunci }
 
@@ -168,3 +168,4 @@ class KartuPanduanAksara extends StatelessWidget {
     }
   }
 }
+

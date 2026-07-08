@@ -110,7 +110,7 @@ class AboutAppScreen extends StatelessWidget {
                                 ),
                                 child: Center(
                                   child: Image.asset(
-                                    'assets/images/LogoHikata.png',
+                                    'assets/images/LogoHikata2.png',
                                     height: 55,
                                     width: 55,
                                   ),

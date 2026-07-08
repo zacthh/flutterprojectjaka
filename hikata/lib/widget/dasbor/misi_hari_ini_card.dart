@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:ppkd_b6/provider/mission_provider.dart';
-import 'package:ppkd_b6/provider/profile_provider.dart';
+import 'package:ppkd_b6/provider/provider_misi.dart';
+import 'package:ppkd_b6/provider/provider_profil.dart';
 import 'package:ppkd_b6/layar/kuis/layar_kuis.dart';
 import 'package:ppkd_b6/layar/pembelajaran/layar_hiragana.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
@@ -357,3 +357,5 @@ class MisiCard extends StatelessWidget {
     );
   }
 }
+
+

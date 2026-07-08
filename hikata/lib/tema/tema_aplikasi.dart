@@ -323,30 +323,33 @@ class AppDecorations {
     ],
   );
 
-  static InputDecoration fieldDecoration({
+  static InputDecoration fieldDecoration(
+    BuildContext context, {
     required String hint,
     required IconData icon,
     Widget? suffix,
-  }) => InputDecoration(
-    hintText: hint,
-    hintStyle: AppTextStyles.mutedText,
-    prefixIcon: Icon(icon, color: AppColors.secondaryGreen, size: 20),
-    suffixIcon: suffix,
-    filled: true,
-    fillColor: AppColors.fieldFill,
-    contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-    border: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide.none,
-    ),
-    enabledBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide(color: Color(0xFFDCEDC8), width: 1.5),
-    ),
-    focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(16),
-      borderSide: BorderSide(color: AppColors.secondaryGreen, width: 2),
-    ),
+  }) {
+    final colors = context.hiKata;
+    return InputDecoration(
+      hintText: hint,
+      hintStyle: TextStyle(color: colors.textMuted, fontFamily: 'Poppins'),
+      prefixIcon: Icon(icon, color: AppColors.secondaryGreen, size: 20),
+      suffixIcon: suffix,
+      filled: true,
+      fillColor: colors.fieldFill,
+      contentPadding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: colors.divider.withValues(alpha: 0.5), width: 1.5),
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(16),
+        borderSide: BorderSide(color: AppColors.secondaryGreen, width: 2),
+      ),
     errorBorder: OutlineInputBorder(
       borderRadius: BorderRadius.circular(16),
       borderSide: BorderSide(color: Color(0xFFE53935), width: 1.5),
@@ -356,6 +359,7 @@ class AppDecorations {
       borderSide: BorderSide(color: Color(0xFFE53935), width: 2),
     ),
   );
+  }
 
   static BoxDecoration get gradientButton => BoxDecoration(
     gradient: AppColors.buttonGradient,
