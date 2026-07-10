@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/widget/pembelajaran/kanvas_gambar.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
 class LayarLatihanMenulis extends StatefulWidget {
   final String hurufJepang;
@@ -22,112 +20,6 @@ class LayarLatihanMenulis extends StatefulWidget {
 class _LayarLatihanMenulisState extends State<LayarLatihanMenulis> {
   final List<List<Offset>> _strokes = [];
   List<Offset> _currentStroke = [];
-  final GlobalKey _canvasKey = GlobalKey();
-  final GlobalKey _actionsKey = GlobalKey();
-
-  @override
-  void initState() {
-    super.initState();
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkAndShowTutorial();
-    });
-  }
-
-  Future<void> _checkAndShowTutorial() async {
-    final prefs = await SharedPreferences.getInstance();
-    final hasSeen = prefs.getBool('has_seen_writing_coachmark') ?? false;
-    
-    if (!hasSeen && mounted) {
-      _showTutorial();
-      await prefs.setBool('has_seen_writing_coachmark', true);
-    }
-  }
-
-  void _showTutorial() {
-    TutorialCoachMark(
-      targets: _createTargets(),
-      colorShadow: Colors.black,
-      hideSkip: true,
-      textSkip: context.t.onboarding.skip.toUpperCase(),
-      paddingFocus: 10,
-      opacityShadow: 0.8,
-      onFinish: () {},
-      onSkip: () {
-        return true;
-      },
-    ).show(context: context);
-  }
-
-  List<TargetFocus> _createTargets() {
-    return [
-      TargetFocus(
-        identify: "canvas_area",
-        keyTarget: _canvasKey,
-        alignSkip: Alignment.topRight,
-        shape: ShapeLightFocus.RRect,
-        radius: 20,
-        contents: [
-          TargetContent(
-            align: ContentAlign.top,
-            builder: (context, controller) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.t.tutorials.writingCanvasTitle,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontFamily: 'Poppins'),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    context.t.tutorials.writingCanvasDesc,
-                    style: const TextStyle(color: Colors.white, fontFamily: 'Poppins'),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-      TargetFocus(
-        identify: "action_buttons",
-        keyTarget: _actionsKey,
-        alignSkip: Alignment.topRight,
-        shape: ShapeLightFocus.RRect,
-        radius: 20,
-        contents: [
-          TargetContent(
-            align: ContentAlign.top,
-            builder: (context, controller) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.t.tutorials.writingActionsTitle,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontFamily: 'Poppins'),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    context.t.tutorials.writingActionsDesc,
-                    style: const TextStyle(color: Colors.white, fontFamily: 'Poppins'),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    ];
-  }
 
   void _onPanStart(DragStartDetails details) {
     setState(() {
@@ -232,7 +124,6 @@ class _LayarLatihanMenulisState extends State<LayarLatihanMenulis> {
 
             // Kanvas Area
             Expanded(
-              key: _canvasKey,
               child: Container(
                 width: double.infinity,
                 decoration: BoxDecoration(
@@ -293,7 +184,6 @@ class _LayarLatihanMenulisState extends State<LayarLatihanMenulis> {
 
             // Action Buttons
             Row(
-              key: _actionsKey,
               mainAxisAlignment: MainAxisAlignment.spaceEvenly,
               children: [
                 _buildActionButton(

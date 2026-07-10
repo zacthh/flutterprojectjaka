@@ -323,7 +323,8 @@
     "systemTheme": "Sistem",
     "language": "Bahasa",
     "dailyNotification": "Notifikasi Harian",
-    "notificationTime": "Waktu Notifikasi"
+    "notificationTime": "Waktu Notifikasi",
+    "dailyGoal": "Target Belajar"
   },
   "notification": {
     "title": "Waktunya Belajar!",
@@ -344,7 +345,7 @@
     "indonesian": "Bahasa Indonesia",
     "english": "English",
     "indonesianDesc": "Panduan dalam Bahasa Indonesia",
-    "englishDesc": "Guide in English Language"
+    "englishDesc": "Panduan dalam Bahasa Inggris"
   },
   "onboarding": {
     "skip": "Lewati",
@@ -451,6 +452,10 @@
   "notifications": {
     "dailyTitle": "Waktunya Belajar Jepang! 📚",
     "dailyBody": "Mari luangkan waktu sejenak untuk melatih Hiragana & Katakana hari ini.",
+    "dailyBodyRelaxed": "Hanya butuh 5 menit saja kok untuk belajar hari ini! Yuk buka HiKata! 🌟",
+    "dailyBodyRegular": "Mari luangkan waktu 10 menit hari ini untuk melatih Hiragana & Katakana. ⚡",
+    "dailyBodySerious": "Waktunya fokus! Target belajar 15 menit kamu hari ini sudah menanti. Yuk mulai! 🔥",
+    "dailyBodyIntense": "Tunjukkan komitmenmu! Capai target intens 20 menit belajar hari ini. Kamu pasti bisa! 👑",
     "testTitle": "Tes Notif 🔔",
     "testBody": "Kalau ini muncul, berarti notifikasi jalan!",
     "testScheduledTitle": "Tes Terjadwal ⏰",

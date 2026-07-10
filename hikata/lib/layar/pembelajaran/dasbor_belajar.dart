@@ -1,22 +1,19 @@
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
+import 'package:ppkd_b6/layanan/layanan_progres.dart';
+import 'package:ppkd_b6/layar/pembelajaran/layar_hiragana.dart';
+import 'package:ppkd_b6/layar/pembelajaran/layar_katakana.dart';
+import 'package:ppkd_b6/layar/pembelajaran/layar_panduan_aksara.dart';
+import 'package:ppkd_b6/layar/pembelajaran/layar_tabel_pengenalan.dart';
 import 'package:ppkd_b6/provider/provider_misi.dart';
 import 'package:ppkd_b6/provider/provider_profil.dart';
-import 'package:ppkd_b6/layanan/layanan_progres.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/utilitas/animasi_rute.dart';
 import 'package:ppkd_b6/widget/belajar/kartu_panduan_huruf.dart';
 import 'package:ppkd_b6/widget/dasbor/header_dasbor.dart';
 import 'package:ppkd_b6/widget/dasbor/latihan_cepat_card.dart';
 import 'package:ppkd_b6/widget/dasbor/misi_hari_ini_card.dart';
-import 'package:ppkd_b6/layar/pembelajaran/layar_hiragana.dart';
-import 'package:ppkd_b6/layar/pembelajaran/layar_katakana.dart';
-import 'package:ppkd_b6/layar/pembelajaran/layar_panduan_aksara.dart';
-import 'package:ppkd_b6/layar/pembelajaran/layar_tabel_pengenalan.dart';
 import 'package:provider/provider.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
-
 
 class DasborBelajar extends StatefulWidget {
   const DasborBelajar({super.key});
@@ -26,15 +23,9 @@ class DasborBelajar extends StatefulWidget {
 }
 
 class _DasborBelajarState extends State<DasborBelajar> {
-  // ─── State Data ────────────────────────────────────────────────────────────
   double _hiraganaProgress = 0.0;
   double _katakanaProgress = 0.0;
   bool _isLoading = true;
-  bool _hasCheckedTutorial = false;
-
-  final GlobalKey _misiKey = GlobalKey();
-  final GlobalKey _panduanKey = GlobalKey();
-  final GlobalKey _modulKey = GlobalKey();
 
   @override
   void initState() {
@@ -45,134 +36,7 @@ class _DasborBelajarState extends State<DasborBelajar> {
     });
   }
 
-  Future<void> _checkTutorial() async {
-    final prefs = await SharedPreferences.getInstance();
-    final hasSeen = prefs.getBool('has_seen_coachmark') ?? false;
-    
-    if (!hasSeen && mounted) {
-      _showTutorial();
-      await prefs.setBool('has_seen_coachmark', true);
-    }
-  }
 
-  void _showTutorial() {
-    TutorialCoachMark(
-      targets: _createTargets(),
-      colorShadow: Colors.black,
-      hideSkip: true,
-      textSkip: context.t.onboarding.skip.toUpperCase(),
-      paddingFocus: 10,
-      opacityShadow: 0.8,
-      onFinish: () {},
-      onSkip: () {
-        return true;
-      },
-    ).show(context: context);
-  }
-
-  List<TargetFocus> _createTargets() {
-    return [
-      TargetFocus(
-        identify: "misi_hari_ini",
-        keyTarget: _misiKey,
-        alignSkip: Alignment.topRight,
-        shape: ShapeLightFocus.RRect,
-        radius: 20,
-        contents: [
-          TargetContent(
-            align: ContentAlign.bottom,
-            builder: (context, controller) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.t.tutorials.missionTitle,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontFamily: 'Poppins'),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    context.t.tutorials.missionDesc,
-                    style: const TextStyle(color: Colors.white, fontFamily: 'Poppins'),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-      TargetFocus(
-        identify: "panduan_huruf",
-        keyTarget: _panduanKey,
-        alignSkip: Alignment.topRight,
-        shape: ShapeLightFocus.RRect,
-        radius: 20,
-        contents: [
-          TargetContent(
-            align: ContentAlign.bottom,
-            builder: (context, controller) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.t.tutorials.guideTitle,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontFamily: 'Poppins'),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    context.t.tutorials.guideDesc,
-                    style: const TextStyle(color: Colors.white, fontFamily: 'Poppins'),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-      TargetFocus(
-        identify: "modul_kuis",
-        keyTarget: _modulKey,
-        alignSkip: Alignment.topRight,
-        shape: ShapeLightFocus.RRect,
-        radius: 20,
-        contents: [
-          TargetContent(
-            align: ContentAlign.top,
-            builder: (context, controller) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.t.tutorials.moduleTitle,
-                    style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontFamily: 'Poppins'),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    context.t.tutorials.moduleDesc,
-                    style: const TextStyle(color: Colors.white, fontFamily: 'Poppins'),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    ];
-  }
 
   Future<void> _loadProgress() async {
     final prog = await ProgressService.getProgress();
@@ -198,13 +62,6 @@ class _DasborBelajarState extends State<DasborBelajar> {
       );
     }
 
-    if (!_hasCheckedTutorial) {
-      _hasCheckedTutorial = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _checkTutorial();
-      });
-    }
-
     final colors = context.hiKata;
 
     return Scaffold(
@@ -215,37 +72,35 @@ class _DasborBelajarState extends State<DasborBelajar> {
           Expanded(
             child: SingleChildScrollView(
               physics: BouncingScrollPhysics(),
-              padding: const EdgeInsets.only(left: 24, right: 24, top: 20, bottom: 160),
+              padding: const EdgeInsets.only(
+                left: 24,
+                right: 24,
+                top: 20,
+                bottom: 160,
+              ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   if (profileProvider.learnedCharacters.isNotEmpty) ...[
-                    LatihanCepatCard(learnedChars: profileProvider.learnedCharacters),
+                    LatihanCepatCard(
+                      learnedChars: profileProvider.learnedCharacters,
+                    ),
                     SizedBox(height: 20),
                   ],
-                  Container(
-                    key: _misiKey,
-                    child: MisiHariIniWidget(
+                   MisiHariIniWidget(
                       onMissionProgressChanged: () async {
                         await _loadProgress();
                         if (!context.mounted) return;
                         context.read<MissionProvider>().loadMissions();
                       },
                     ),
-                  ),
-                  SizedBox(height: 20),
+                    SizedBox(height: 20),
 
-                  Container(
-                    key: _panduanKey,
-                    child: KartuPanduanHuruf(
+                    KartuPanduanHuruf(
                       onTap: () => _showPanduanOptions(context),
                     ),
-                  ),
-                  SizedBox(height: 4),
-                  Container(
-                    key: _modulKey,
-                    child: _buildGridModul(context),
-                  ),
+                    SizedBox(height: 4),
+                    _buildGridModul(context),
                 ],
               ),
             ),
@@ -478,18 +333,20 @@ class _DasborBelajarState extends State<DasborBelajar> {
     final colors = context.hiKata;
 
     return GestureDetector(
-      onTap: isLocked ? () {
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(
-            content: Text(
-              lockedMessage ?? context.t.common.featureComingSoon,
-              style: const TextStyle(color: Colors.white),
-            ),
-            backgroundColor: Colors.grey.shade800,
-            duration: const Duration(seconds: 2),
-          ),
-        );
-      } : onTap,
+      onTap: isLocked
+          ? () {
+              ScaffoldMessenger.of(context).showSnackBar(
+                SnackBar(
+                  content: Text(
+                    lockedMessage ?? context.t.common.featureComingSoon,
+                    style: const TextStyle(color: Colors.white),
+                  ),
+                  backgroundColor: Colors.grey.shade800,
+                  duration: const Duration(seconds: 2),
+                ),
+              );
+            }
+          : onTap,
       child: Container(
         padding: EdgeInsets.all(16),
         decoration: BoxDecoration(
@@ -598,5 +455,3 @@ class _DasborBelajarState extends State<DasborBelajar> {
     );
   }
 }
-
-

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
@@ -45,7 +46,9 @@ class HeaderDasbor extends StatelessWidget {
                 radius: 26,
                 backgroundColor: Colors.white24,
                 backgroundImage: profile.photoUrl != null && profile.photoUrl!.isNotEmpty
-                    ? NetworkImage(profile.photoUrl!)
+                    ? (profile.photoUrl!.startsWith('data:image') 
+                        ? MemoryImage(base64Decode(profile.photoUrl!.split(',').last)) as ImageProvider
+                        : NetworkImage(profile.photoUrl!))
                     : null,
                 child: (profile.photoUrl == null || profile.photoUrl!.isEmpty)
                     ? const Icon(Icons.person, color: Colors.white, size: 32)

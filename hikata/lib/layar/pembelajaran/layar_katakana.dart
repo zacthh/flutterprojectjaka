@@ -7,8 +7,7 @@ import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/widget/belajar/konten_grup.dart';
 import 'package:ppkd_b6/widget/belajar/tampilan_level_terkunci.dart';
 import 'package:ppkd_b6/widget/huruf/sheet_detail_huruf.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
+
 
 class LayarKatakana extends StatefulWidget {
   final bool isTab;
@@ -24,11 +23,6 @@ class _LayarKatakanaState extends State<LayarKatakana>
   late TabController _tabController;
   final _groups = KatakanaData.groups;
   int _unlockedLevels = 1;
-
-  final GlobalKey _tabsKey = GlobalKey();
-  final GlobalKey _levelKey = GlobalKey();
-
-  bool _hasCheckedTutorial = false;
 
   @override
   void initState() {
@@ -53,100 +47,9 @@ class _LayarKatakanaState extends State<LayarKatakana>
     }
   }
 
-  Future<void> _checkTutorial() async {
-    final prefs = await SharedPreferences.getInstance();
-    final hasSeen = prefs.getBool('has_seen_hiragana_coachmark') ?? false;
-
-    if (!hasSeen && mounted) {
-      _showTutorial();
-      await prefs.setBool('has_seen_hiragana_coachmark', true);
-    }
-  }
-
-  void _showTutorial() {
-    TutorialCoachMark(
-      targets: [
-        TargetFocus(
-          identify: "tabs",
-          keyTarget: _tabsKey,
-          alignSkip: Alignment.bottomRight,
-          contents: [
-            TargetContent(
-              align: ContentAlign.bottom,
-              builder: (context, controller) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.t.tutorials.hiraganaTabsTitle,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 20,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      context.t.tutorials.hiraganaTabsDesc,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-        TargetFocus(
-          identify: "level",
-          keyTarget: _levelKey,
-          alignSkip: Alignment.bottomRight,
-          contents: [
-            TargetContent(
-              align: ContentAlign.bottom,
-              builder: (context, controller) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.t.tutorials.hiraganaLevelTitle,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 20,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      context.t.tutorials.hiraganaLevelDesc,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ],
-      colorShadow: AppColors.primaryGreen,
-      hideSkip: true,
-      textSkip: context.t.onboarding.skip.toUpperCase(),
-      paddingFocus: 10,
-      opacityShadow: 0.8,
-    ).show(context: context);
-  }
-
   // ─── UI Utama ──────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    if (!_hasCheckedTutorial) {
-      _hasCheckedTutorial = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _checkTutorial();
-      });
-    }
-
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -259,7 +162,6 @@ class _LayarKatakanaState extends State<LayarKatakana>
 
   Widget _buildTabBar() {
     return Container(
-      key: _tabsKey,
       height: 36,
       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: TabBar(
@@ -289,7 +191,6 @@ class _LayarKatakanaState extends State<LayarKatakana>
   Widget _buildKontenLevel(CharacterGroup group, int levelIndex) {
     final colors = context.hiKata;
     return Container(
-      key: levelIndex == 0 ? _levelKey : null,
       margin: EdgeInsets.fromLTRB(16, 8, 16, 8),
       decoration: BoxDecoration(
         color: colors.cardBackground,

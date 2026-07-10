@@ -162,19 +162,7 @@ class _KartuHurufState extends State<KartuHuruf>
                       ),
                     ),
                   ),
-                const Positioned(
-                  bottom: 6,
-                  right: 8,
-                  child: Text(
-                    '+2 XP',
-                    style: TextStyle(
-                      fontFamily: 'Poppins',
-                      fontSize: 10,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF1f7a35),
-                    ),
-                  ),
-                ),
+
               ],
             ),
           ),

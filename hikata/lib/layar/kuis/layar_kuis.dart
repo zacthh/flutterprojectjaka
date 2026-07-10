@@ -278,10 +278,10 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
 
     return SingleChildScrollView(
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(20, 8, 20, 20),
+        padding: const EdgeInsets.fromLTRB(20, 4, 20, 12),
         child: Column(
           children: [
-            SizedBox(height: 12),
+            SizedBox(height: 4),
 
             // Question prompt
             if (widget.isListening)
@@ -289,13 +289,13 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
                 context.t.quiz.listenPrompt,
                 style: TextStyle(
                   fontFamily: 'Poppins',
-                  fontSize: 14,
+                  fontSize: 13,
                   color: isDark ? colors.textPrimary : const Color(0xFF1A1A1A),
                   fontWeight: FontWeight.w600,
                 ),
                 textAlign: TextAlign.center,
               ),
-            const SizedBox(height: 16),
+            const SizedBox(height: 8),
 
             // Character display card
             ScaleTransition(
@@ -304,7 +304,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
                 children: [
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.symmetric(vertical: 40),
+                    padding: const EdgeInsets.symmetric(vertical: 14),
                     decoration: BoxDecoration(
                       color: isDark ? colors.cardBackground : Colors.white,
                       borderRadius: BorderRadius.circular(20),
@@ -326,14 +326,14 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
                                 const Icon(
                                   Icons.volume_up_rounded,
                                   color: AppColors.primaryGreen,
-                                  size: 80,
+                                  size: 44,
                                 ),
-                                const SizedBox(height: 16),
+                                const SizedBox(height: 4),
                                 Text(
                                   context.t.quiz.listenAudio,
                                   style: const TextStyle(
                                     fontFamily: 'Poppins',
-                                    fontSize: 14,
+                                    fontSize: 11,
                                     color: AppColors.primaryGreen,
                                     fontWeight: FontWeight.w600,
                                   ),
@@ -343,7 +343,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
                           : Text(
                               _current.questionChar,
                               style: const TextStyle(
-                                fontSize: 90,
+                                fontSize: 70,
                                 color: AppColors.primaryGreen,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -374,7 +374,7 @@ class _QuizScreenState extends State<QuizScreen> with TickerProviderStateMixin {
               ),
             ),
 
-            SizedBox(height: 28),
+            SizedBox(height: 12),
 
             // Answer options
             ...List.generate(_current.options.length, (i) {

@@ -4,7 +4,6 @@ import 'package:ppkd_b6/widget/umum/tombol_lanjut.dart';
 import 'package:ppkd_b6/layar/pengenalan/layar_onboarding.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:ppkd_b6/layar/masuk.dart';
 
 class AppLanguage {
   static String get current => LocaleSettings.currentLocale.languageCode;
@@ -197,32 +196,7 @@ class _LanguageSelectScreenState extends State<LanguageSelectScreen>
                         textAlign: TextAlign.center,
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    FadeTransition(
-                      opacity: _fade,
-                      child: GestureDetector(
-                        onTap: () {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(
-                              builder: (_) => const LoginScreen(),
-                            ),
-                          );
-                        },
-                        child: Text(
-                          "${context.t.auth.alreadyHaveAccount}${context.t.auth.login}",
-                          style: const TextStyle(
-                            fontFamily: 'Poppins',
-                            fontSize: 13,
-                            fontWeight: FontWeight.w600,
-                            color: Colors.white,
-                            decoration: TextDecoration.underline,
-                            decorationColor: Colors.white,
-                          ),
-                          textAlign: TextAlign.center,
-                        ),
-                      ),
-                    ),
+
                   ],
                 ),
               ),

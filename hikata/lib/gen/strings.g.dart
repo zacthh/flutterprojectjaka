@@ -4,9 +4,9 @@
 /// To regenerate, run: `dart run slang`
 ///
 /// Locales: 2
-/// Strings: 887 (443 per locale)
+/// Strings: 897 (448 per locale)
 ///
-/// Built on 2026-07-08 at 07:17 UTC
+/// Built on 2026-07-10 at 02:12 UTC
 
 // coverage:ignore-file
 // ignore_for_file: type=lint
@@ -534,6 +534,7 @@ class _StringsSettingsId {
 	String get language => 'Bahasa';
 	String get dailyNotification => 'Notifikasi Harian';
 	String get notificationTime => 'Waktu Notifikasi';
+	String get dailyGoal => 'Target Belajar';
 }
 
 // Path: notification
@@ -575,7 +576,7 @@ class _StringsLanguageId {
 	String get indonesian => 'Bahasa Indonesia';
 	String get english => 'English';
 	String get indonesianDesc => 'Panduan dalam Bahasa Indonesia';
-	String get englishDesc => 'Guide in English Language';
+	String get englishDesc => 'Panduan dalam Bahasa Inggris';
 }
 
 // Path: onboarding
@@ -720,6 +721,10 @@ class _StringsNotificationsId {
 	// Translations
 	String get dailyTitle => 'Waktunya Belajar Jepang! 📚';
 	String get dailyBody => 'Mari luangkan waktu sejenak untuk melatih Hiragana & Katakana hari ini.';
+	String get dailyBodyRelaxed => 'Hanya butuh 5 menit saja kok untuk belajar hari ini! Yuk buka HiKata! 🌟';
+	String get dailyBodyRegular => 'Mari luangkan waktu 10 menit hari ini untuk melatih Hiragana & Katakana. ⚡';
+	String get dailyBodySerious => 'Waktunya fokus! Target belajar 15 menit kamu hari ini sudah menanti. Yuk mulai! 🔥';
+	String get dailyBodyIntense => 'Tunjukkan komitmenmu! Capai target intens 20 menit belajar hari ini. Kamu pasti bisa! 👑';
 	String get testTitle => 'Tes Notif 🔔';
 	String get testBody => 'Kalau ini muncul, berarti notifikasi jalan!';
 	String get testScheduledTitle => 'Tes Terjadwal ⏰';
@@ -1296,6 +1301,7 @@ class _StringsSettingsEn extends _StringsSettingsId {
 	@override String get language => 'Language';
 	@override String get dailyNotification => 'Daily Notification';
 	@override String get notificationTime => 'Notification Time';
+	@override String get dailyGoal => 'Learning Goal';
 }
 
 // Path: notification
@@ -1482,6 +1488,10 @@ class _StringsNotificationsEn extends _StringsNotificationsId {
 	// Translations
 	@override String get dailyTitle => 'Time to Learn Japanese! 📚';
 	@override String get dailyBody => 'Let\'s take a moment to practice Hiragana & Katakana today.';
+	@override String get dailyBodyRelaxed => 'It only takes 5 minutes to learn today! Open HiKata! 🌟';
+	@override String get dailyBodyRegular => 'Let\'s spend 10 minutes practicing Hiragana & Katakana today. ⚡';
+	@override String get dailyBodySerious => 'Focus time! Your 15-minute learning target is waiting. Let\'s start! 🔥';
+	@override String get dailyBodyIntense => 'Show your commitment! Reach your intense 20-minute daily learning goal. You can do it! 👑';
 	@override String get testTitle => 'Test Notif 🔔';
 	@override String get testBody => 'If this appears, notifications are working!';
 	@override String get testScheduledTitle => 'Scheduled Test ⏰';
@@ -1945,6 +1955,7 @@ extension on Translations {
 			case 'settings.language': return 'Bahasa';
 			case 'settings.dailyNotification': return 'Notifikasi Harian';
 			case 'settings.notificationTime': return 'Waktu Notifikasi';
+			case 'settings.dailyGoal': return 'Target Belajar';
 			case 'notification.title': return 'Waktunya Belajar!';
 			case 'notification.body': return 'Ayo luangkan 5 menit hari ini untuk melatih Hiragana dan Katakana kamu.';
 			case 'errors.general': return 'Terjadi kesalahan. Silakan coba lagi.';
@@ -1959,7 +1970,7 @@ extension on Translations {
 			case 'language.indonesian': return 'Bahasa Indonesia';
 			case 'language.english': return 'English';
 			case 'language.indonesianDesc': return 'Panduan dalam Bahasa Indonesia';
-			case 'language.englishDesc': return 'Guide in English Language';
+			case 'language.englishDesc': return 'Panduan dalam Bahasa Inggris';
 			case 'onboarding.skip': return 'Lewati';
 			case 'onboarding.next': return 'Lanjut';
 			case 'onboarding.start': return 'Mulai';
@@ -2048,6 +2059,10 @@ extension on Translations {
 			case 'missions.streak': return 'Pertahankan Streak 3 Hari';
 			case 'notifications.dailyTitle': return 'Waktunya Belajar Jepang! 📚';
 			case 'notifications.dailyBody': return 'Mari luangkan waktu sejenak untuk melatih Hiragana & Katakana hari ini.';
+			case 'notifications.dailyBodyRelaxed': return 'Hanya butuh 5 menit saja kok untuk belajar hari ini! Yuk buka HiKata! 🌟';
+			case 'notifications.dailyBodyRegular': return 'Mari luangkan waktu 10 menit hari ini untuk melatih Hiragana & Katakana. ⚡';
+			case 'notifications.dailyBodySerious': return 'Waktunya fokus! Target belajar 15 menit kamu hari ini sudah menanti. Yuk mulai! 🔥';
+			case 'notifications.dailyBodyIntense': return 'Tunjukkan komitmenmu! Capai target intens 20 menit belajar hari ini. Kamu pasti bisa! 👑';
 			case 'notifications.testTitle': return 'Tes Notif 🔔';
 			case 'notifications.testBody': return 'Kalau ini muncul, berarti notifikasi jalan!';
 			case 'notifications.testScheduledTitle': return 'Tes Terjadwal ⏰';
@@ -2397,6 +2412,7 @@ extension on _StringsEn {
 			case 'settings.language': return 'Language';
 			case 'settings.dailyNotification': return 'Daily Notification';
 			case 'settings.notificationTime': return 'Notification Time';
+			case 'settings.dailyGoal': return 'Learning Goal';
 			case 'notification.title': return 'Time to Study!';
 			case 'notification.body': return 'Let\'s spend 5 minutes today to practice your Hiragana and Katakana.';
 			case 'errors.general': return 'An error occurred. Please try again.';
@@ -2500,6 +2516,10 @@ extension on _StringsEn {
 			case 'missions.streak': return 'Keep a 3-Day Streak';
 			case 'notifications.dailyTitle': return 'Time to Learn Japanese! 📚';
 			case 'notifications.dailyBody': return 'Let\'s take a moment to practice Hiragana & Katakana today.';
+			case 'notifications.dailyBodyRelaxed': return 'It only takes 5 minutes to learn today! Open HiKata! 🌟';
+			case 'notifications.dailyBodyRegular': return 'Let\'s spend 10 minutes practicing Hiragana & Katakana today. ⚡';
+			case 'notifications.dailyBodySerious': return 'Focus time! Your 15-minute learning target is waiting. Let\'s start! 🔥';
+			case 'notifications.dailyBodyIntense': return 'Show your commitment! Reach your intense 20-minute daily learning goal. You can do it! 👑';
 			case 'notifications.testTitle': return 'Test Notif 🔔';
 			case 'notifications.testBody': return 'If this appears, notifications are working!';
 			case 'notifications.testScheduledTitle': return 'Scheduled Test ⏰';

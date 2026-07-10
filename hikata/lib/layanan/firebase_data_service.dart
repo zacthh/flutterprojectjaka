@@ -37,6 +37,16 @@ class FirebaseDataService {
     }
   }
 
+  Future<void> updateName(String uid, String newName) async {
+    try {
+      await _firestore.collection('users').doc(uid).update({
+        'name': newName,
+      });
+    } catch (e) {
+      debugPrint('Error updating name: $e');
+    }
+  }
+
   Future<String?> uploadProfilePicture(String uid, File imageFile) async {
     try {
       final bytes = await imageFile.readAsBytes();

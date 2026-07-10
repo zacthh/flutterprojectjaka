@@ -5,7 +5,6 @@ import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/widget/umum/tombol_gradient.dart';
 import 'package:provider/provider.dart';
 
-import 'package:ppkd_b6/layar/layar_syarat_ketentuan.dart';
 import 'masuk.dart';
 
 class RegisterScreen extends StatefulWidget {
@@ -24,8 +23,8 @@ class _RegisterScreenState extends State<RegisterScreen>
   final formKey = GlobalKey<FormState>();
 
   bool _obscurePassword = true;
-  bool _termsAccepted = false;
   bool _obscureConfirm = true;
+  bool _isLoading = false;
 
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
@@ -60,18 +59,10 @@ class _RegisterScreenState extends State<RegisterScreen>
   }
 
   Future<void> register() async {
-    final t = Translations.of(context);
-    if (!_termsAccepted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(t.auth.requireTerms),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
+
 
     if (formKey.currentState!.validate()) {
+      setState(() => _isLoading = true);
       final String name = nameController.text.trim();
       final String email = emailController.text.trim();
       final String password = passwordController.text;
@@ -82,6 +73,7 @@ class _RegisterScreenState extends State<RegisterScreen>
       if (!mounted) return;
 
       if (!success) {
+        setState(() => _isLoading = false);
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
@@ -404,53 +396,13 @@ class _RegisterScreenState extends State<RegisterScreen>
                                               return null;
                                             },
                                           ),
-                                          SizedBox(height: 8),
-                                          Row(
-                                            children: [
-                                              SizedBox(
-                                                height: 24,
-                                                width: 24,
-                                                child: Checkbox(
-                                                  value: _termsAccepted,
-                                                  onChanged: (val) {
-                                                    setState(() {
-                                                      _termsAccepted = val ?? false;
-                                                    });
-                                                  },
-                                                  activeColor: AppColors.primaryGreen,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Expanded(
-                                                child: GestureDetector(
-                                                  onTap: () {
-                                                    Navigator.push(
-                                                      context,
-                                                      MaterialPageRoute(
-                                                        builder: (_) => const TermsAndConditionsScreen(),
-                                                      ),
-                                                    );
-                                                  },
-                                                  child: Text(
-                                                    t.auth.agreeTerms,
-                                                    style: TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      fontSize: 12,
-                                                      color: AppColors.primaryGreen,
-                                                      decoration: TextDecoration.underline,
-                                                      decorationColor: AppColors.primaryGreen,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          SizedBox(height: 18),
+                                          const SizedBox(height: 24),
 
                                           // Submit Button
                                           TombolGradient(
                                             label: t.auth.register.toUpperCase(),
                                             onPressed: register,
+                                            isLoading: _isLoading,
                                           ),
                                         ],
                                       ),

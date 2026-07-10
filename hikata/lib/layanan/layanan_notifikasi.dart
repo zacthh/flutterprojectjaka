@@ -5,6 +5,7 @@ import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
+import 'package:shared_preferences/shared_preferences.dart';
 
 class NotificationService {
   static final FlutterLocalNotificationsPlugin _notificationsPlugin =
@@ -85,10 +86,32 @@ class NotificationService {
     if (!_isSupportedPlatform) return;
     try {
       await cancelAll();
+
+      final prefs = await SharedPreferences.getInstance();
+      final dailyGoalIndex = prefs.getInt('daily_goal_index') ?? 1;
+
+      String bodyText;
+      switch (dailyGoalIndex) {
+        case 0:
+          bodyText = t.notifications.dailyBodyRelaxed;
+          break;
+        case 1:
+          bodyText = t.notifications.dailyBodyRegular;
+          break;
+        case 2:
+          bodyText = t.notifications.dailyBodySerious;
+          break;
+        case 3:
+          bodyText = t.notifications.dailyBodyIntense;
+          break;
+        default:
+          bodyText = t.notifications.dailyBody;
+      }
+
       await _notificationsPlugin.zonedSchedule(
         id: 101,
         title: t.notifications.dailyTitle,
-        body: t.notifications.dailyBody,
+        body: bodyText,
         scheduledDate: _nextInstanceOfTime(hour, minute),
         notificationDetails: const NotificationDetails(
           android: AndroidNotificationDetails(

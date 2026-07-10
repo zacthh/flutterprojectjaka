@@ -10,7 +10,6 @@ import 'package:ppkd_b6/widget/umum/tombol_gradient.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'package:ppkd_b6/layar/layar_syarat_ketentuan.dart';
 import 'daftar.dart';
 
 class LoginScreen extends StatefulWidget {
@@ -25,7 +24,6 @@ class _LoginScreenState extends State<LoginScreen>
   final passwordController = TextEditingController();
   final formKey = GlobalKey<FormState>();
   bool _obscurePassword = true;
-  bool _termsAccepted = false;
   bool _isLoading = false;
   late AnimationController _animController;
   late Animation<double> _fadeAnim;
@@ -57,16 +55,7 @@ class _LoginScreenState extends State<LoginScreen>
   }
 
   Future<void> login() async {
-    final t = Translations.of(context);
-    if (!_termsAccepted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(t.auth.requireTerms),
-          backgroundColor: Colors.red,
-        ),
-      );
-      return;
-    }
+
 
     if (formKey.currentState!.validate()) {
       setState(() => _isLoading = true);
@@ -331,48 +320,7 @@ class _LoginScreenState extends State<LoginScreen>
                                               ),
                                             ),
                                           ),
-                                          const SizedBox(height: 8),
-                                          Row(
-                                            children: [
-                                              SizedBox(
-                                                height: 24,
-                                                width: 24,
-                                                child: Checkbox(
-                                                  value: _termsAccepted,
-                                                  onChanged: (val) {
-                                                    setState(() {
-                                                      _termsAccepted = val ?? false;
-                                                    });
-                                                  },
-                                                  activeColor: AppColors.primaryGreen,
-                                                ),
-                                              ),
-                                              const SizedBox(width: 8),
-                                              Expanded(
-                                                child: GestureDetector(
-                                                  onTap: () {
-                                                    Navigator.push(
-                                                      context,
-                                                      MaterialPageRoute(
-                                                        builder: (_) => const TermsAndConditionsScreen(),
-                                                      ),
-                                                    );
-                                                  },
-                                                  child: Text(
-                                                    t.auth.agreeTerms,
-                                                    style: TextStyle(
-                                                      fontFamily: 'Poppins',
-                                                      fontSize: 12,
-                                                      color: AppColors.primaryGreen,
-                                                      decoration: TextDecoration.underline,
-                                                      decorationColor: AppColors.primaryGreen,
-                                                    ),
-                                                  ),
-                                                ),
-                                              ),
-                                            ],
-                                          ),
-                                          const SizedBox(height: 16),
+                                          const SizedBox(height: 24),
                                           TombolGradient(
                                             label: t.auth.login.toUpperCase(),
                                             onPressed: login,

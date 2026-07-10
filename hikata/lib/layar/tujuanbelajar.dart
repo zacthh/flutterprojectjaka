@@ -6,6 +6,7 @@ import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:ppkd_b6/layar/masuk.dart';
 import 'package:firebase_auth/firebase_auth.dart';
+import 'package:ppkd_b6/layanan/layanan_notifikasi.dart';
 
 class ReasonResultScreen extends StatefulWidget {
   final String reason;
@@ -138,7 +139,7 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 14),
 
                 // Header section
                 FadeTransition(
@@ -146,8 +147,8 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                   child: Column(
                     children: [
                       Container(
-                        width: 60,
-                        height: 60,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
                           color: Colors.white.withValues(alpha: 0.15),
@@ -157,32 +158,32 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                           ),
                         ),
                         child: const Center(
-                          child: Text("🎯", style: TextStyle(fontSize: 28)),
+                          child: Text("🎯", style: TextStyle(fontSize: 20)),
                         ),
                       ),
-                      const SizedBox(height: 16),
+                      const SizedBox(height: 8),
                       Text(
                         context.t.goals.title,
                         style: const TextStyle(
                           fontFamily: 'Poppins',
-                          fontSize: 24,
+                          fontSize: 20,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
                         ),
                       ),
-                      const SizedBox(height: 6),
+                      const SizedBox(height: 4),
                       Text(
                         context.t.goals.subtitle,
                         style: const TextStyle(
                           fontFamily: 'Poppins',
-                          fontSize: 13,
+                          fontSize: 12.5,
                           color: Colors.white70,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 16),
 
                 // Main Content Card
                 Expanded(
@@ -192,10 +193,10 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                       opacity: _fadeAnim,
                       child: Container(
                         width: double.infinity,
-                        padding: const EdgeInsets.all(20),
+                        padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: colors.cardBackground,
-                          borderRadius: BorderRadius.circular(24),
+                          borderRadius: BorderRadius.circular(20),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -203,7 +204,7 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                             // Info Box
                             Container(
                               width: double.infinity,
-                              padding: const EdgeInsets.all(16),
+                              padding: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 color: AppColors.primaryGreen.withValues(alpha: 0.08),
                                 borderRadius: BorderRadius.circular(16),
@@ -211,16 +212,16 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                               child: Row(
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
-                                  const Text("💡", style: TextStyle(fontSize: 20)),
-                                  const SizedBox(width: 12),
+                                  const Text("💡", style: TextStyle(fontSize: 18)),
+                                  const SizedBox(width: 10),
                                   Expanded(
                                     child: RichText(
                                       text: TextSpan(
                                         style: TextStyle(
                                           fontFamily: 'Poppins',
-                                          fontSize: 12.5,
+                                          fontSize: 12,
                                           color: colors.textPrimary,
-                                          height: 1.5,
+                                          height: 1.4,
                                         ),
                                         children: [
                                           TextSpan(text: "${context.t.goals.greatChoice}\n"),
@@ -235,19 +236,19 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                                 ],
                               ),
                             ),
-                            const SizedBox(height: 20),
+                            const SizedBox(height: 12),
 
                             // Subtitle
                             Text(
                               context.t.goals.dailyTargetQuestion,
                               style: const TextStyle(
                                 fontFamily: 'Poppins',
-                                fontSize: 13.5,
+                                fontSize: 12.5,
                                 fontWeight: FontWeight.bold,
                                 color: AppColors.primaryGreen,
                               ),
                             ),
-                            const SizedBox(height: 12),
+                            const SizedBox(height: 8),
 
                             // Options List
                             Expanded(
@@ -265,14 +266,14 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                                     },
                                     child: AnimatedContainer(
                                       duration: const Duration(milliseconds: 200),
-                                      margin: const EdgeInsets.only(bottom: 10),
+                                      margin: const EdgeInsets.only(bottom: 6),
                                       padding: const EdgeInsets.symmetric(
-                                        horizontal: 16,
-                                        vertical: 14,
+                                        horizontal: 14,
+                                        vertical: 8,
                                       ),
                                       decoration: BoxDecoration(
                                         color: isSelected ? AppColors.softMint.withValues(alpha: 0.3) : colors.cardBackground,
-                                        borderRadius: BorderRadius.circular(16),
+                                        borderRadius: BorderRadius.circular(14),
                                         border: Border.all(
                                           color: isSelected ? AppColors.primaryGreen : colors.divider,
                                           width: isSelected ? 2 : 1,
@@ -280,8 +281,8 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                                       ),
                                       child: Row(
                                         children: [
-                                          Text(goal["badge"]!, style: const TextStyle(fontSize: 24)),
-                                          const SizedBox(width: 12),
+                                          Text(goal["badge"]!, style: const TextStyle(fontSize: 20)),
+                                          const SizedBox(width: 10),
                                           Expanded(
                                             child: Column(
                                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,7 +291,7 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                                                   goal["name"]!,
                                                   style: TextStyle(
                                                     fontFamily: 'Poppins',
-                                                    fontSize: 14,
+                                                    fontSize: 13,
                                                     fontWeight: FontWeight.bold,
                                                     color: isSelected ? AppColors.primaryGreen : colors.textPrimary,
                                                   ),
@@ -357,8 +358,16 @@ class _ReasonResultScreenState extends State<ReasonResultScreen>
                       await prefs.setBool('has_completed_onboarding', true);
                       
                       if (widget.isUpdate) {
+                        final reminderEnabled = prefs.getBool('reminder_enabled') ?? false;
+                        if (reminderEnabled) {
+                          final hour = prefs.getInt('reminder_hour') ?? 20;
+                          final minute = prefs.getInt('reminder_minute') ?? 0;
+                          await NotificationService.scheduleDailyReminder(
+                            hour: hour,
+                            minute: minute,
+                          );
+                        }
                         navigator.pop(); // returns to setting/profile
-                        navigator.pop();
                       } else {
                         final currentUser = FirebaseAuth.instance.currentUser;
                         if (currentUser != null) {

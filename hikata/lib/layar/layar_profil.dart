@@ -13,10 +13,8 @@ import 'package:ppkd_b6/tema/tema_aplikasi.dart';
 import 'package:ppkd_b6/widget/profil/hero_profil.dart';
 import 'package:ppkd_b6/widget/profil/tombol_keluar_akun.dart';
 import 'package:ppkd_b6/widget/tema/pemilih_mode_tema.dart';
-import 'package:ppkd_b6/layar/tata_utama.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 
 class LayarProfil extends StatefulWidget {
   const LayarProfil({super.key});
@@ -27,85 +25,10 @@ class LayarProfil extends StatefulWidget {
 
 class _LayarProfilState extends State<LayarProfil> {
   final List<String> _avatars = ['🐼', '🍣', '🍡', '🦊', '🐱'];
-  final GlobalKey _avatarKey = GlobalKey();
-  final GlobalKey _settingsKey = GlobalKey();
-  bool _hasCheckedTutorial = false;
 
-  Future<void> _checkTutorial() async {
-    final prefs = await SharedPreferences.getInstance();
-    final hasSeen = prefs.getBool('has_seen_profil_coachmark') ?? false;
-
-    if (!hasSeen && mounted) {
-      _showTutorial();
-      await prefs.setBool('has_seen_profil_coachmark', true);
-    }
-  }
-
-  void _showTutorial() {
-    TutorialCoachMark(
-      targets: [
-        TargetFocus(
-          identify: "avatar",
-          keyTarget: _avatarKey,
-          alignSkip: Alignment.bottomRight,
-          contents: [
-            TargetContent(
-              align: ContentAlign.bottom,
-              builder: (context, controller) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.t.tutorials.profileAvatarTitle,
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 20),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      context.t.tutorials.profileAvatarDesc,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-        TargetFocus(
-          identify: "settings",
-          keyTarget: _settingsKey,
-          shape: ShapeLightFocus.RRect,
-          alignSkip: Alignment.topRight,
-          contents: [
-            TargetContent(
-              align: ContentAlign.top,
-              builder: (context, controller) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.t.tutorials.profileSettingsTitle,
-                      style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.white, fontSize: 20),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      context.t.tutorials.profileSettingsDesc,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ],
-      colorShadow: AppColors.primaryGreen,
-      hideSkip: true,
-      textSkip: context.t.onboarding.skip.toUpperCase(),
-      paddingFocus: 10,
-      opacityShadow: 0.8,
-    ).show(context: context);
+  @override
+  void initState() {
+    super.initState();
   }
 
   @override
@@ -123,22 +46,12 @@ class _LayarProfilState extends State<LayarProfil> {
       );
     }
 
-    final isVisible = TataUtama.of(context)?.currentIndex == 3;
-
-    if (isVisible && !_hasCheckedTutorial && !profileProvider.isLoading) {
-      _hasCheckedTutorial = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _checkTutorial();
-      });
-    }
-
     return Scaffold(
       backgroundColor: colors.cardBackground,
       body: Column(
         children: [
           HeroProfil(
             avatars: _avatars,
-            avatarKey: _avatarKey,
           ),
           Expanded(
             child: SingleChildScrollView(
@@ -169,7 +82,6 @@ class _LayarProfilState extends State<LayarProfil> {
 
                   // ─── INFO & FEEDBACK ───
                   Container(
-                    key: _settingsKey,
                     width: double.infinity,
                     decoration: BoxDecoration(
                       color: colors.cardBackground,
@@ -234,6 +146,7 @@ class _LayarProfilState extends State<LayarProfil> {
                             ),
                           ),
                         ),
+
                         Divider(
                           height: 1,
                           thickness: 1,

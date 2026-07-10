@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/layar/pengenalan/layar_onboarding.dart';
-import 'package:ppkd_b6/layar/pengenalan/layar_selamat_datang.dart';
+import 'package:ppkd_b6/layar/pengenalan/pilih_bahasa.dart';
 import 'package:ppkd_b6/layar/alasan_beranda.dart';
 import 'package:ppkd_b6/layar/tata_utama.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
@@ -67,7 +67,7 @@ class _SplashScreenState extends State<SplashScreen>
         } else if (languageSelected) {
           nextScreen = const OnboardingScreen();
         } else {
-          nextScreen = const WelcomeScreen();
+          nextScreen = const LanguageSelectScreen();
         }
 
         if (!mounted) return;

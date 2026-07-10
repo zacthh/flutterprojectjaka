@@ -324,7 +324,8 @@
     "systemTheme": "System",
     "language": "Language",
     "dailyNotification": "Daily Notification",
-    "notificationTime": "Notification Time"
+    "notificationTime": "Notification Time",
+    "dailyGoal": "Learning Goal"
   },
   "notification": {
     "title": "Time to Study!",
@@ -452,6 +453,10 @@
   "notifications": {
     "dailyTitle": "Time to Learn Japanese! 📚",
     "dailyBody": "Let's take a moment to practice Hiragana & Katakana today.",
+    "dailyBodyRelaxed": "It only takes 5 minutes to learn today! Open HiKata! 🌟",
+    "dailyBodyRegular": "Let's spend 10 minutes practicing Hiragana & Katakana today. ⚡",
+    "dailyBodySerious": "Focus time! Your 15-minute learning target is waiting. Let's start! 🔥",
+    "dailyBodyIntense": "Show your commitment! Reach your intense 20-minute daily learning goal. You can do it! 👑",
     "testTitle": "Test Notif 🔔",
     "testBody": "If this appears, notifications are working!",
     "testScheduledTitle": "Scheduled Test ⏰",

@@ -122,7 +122,7 @@ class _HomeReasonScreenState extends State<HomeReasonScreen>
                     ),
                   ],
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 28),
 
                 // Title
                 FadeTransition(
@@ -134,25 +134,25 @@ class _HomeReasonScreenState extends State<HomeReasonScreen>
                         context.t.goals.questionTitle,
                         style: const TextStyle(
                           fontFamily: 'Poppins',
-                          fontSize: 24,
+                          fontSize: 20,
                           fontWeight: FontWeight.w800,
                           color: Colors.white,
                           height: 1.3,
                         ),
                       ),
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 8),
                       Text(
                         context.t.goals.questionSubtitle,
                         style: const TextStyle(
                           fontFamily: 'Poppins',
-                          fontSize: 13,
+                          fontSize: 12.5,
                           color: Colors.white70,
                         ),
                       ),
                     ],
                   ),
                 ),
-                const SizedBox(height: 32),
+                const SizedBox(height: 16),
 
                 // Options
                 Expanded(
@@ -174,17 +174,17 @@ class _HomeReasonScreenState extends State<HomeReasonScreen>
                             },
                             child: AnimatedContainer(
                               duration: const Duration(milliseconds: 200),
-                              margin: const EdgeInsets.only(bottom: 12),
+                              margin: const EdgeInsets.only(bottom: 8),
                               padding: const EdgeInsets.symmetric(
-                                horizontal: 16,
-                                vertical: 18,
+                                horizontal: 14,
+                                vertical: 10,
                               ),
                               decoration: BoxDecoration(
                                 color: isSelected ? colors.lightBackground : colors.cardBackground,
-                                borderRadius: BorderRadius.circular(20),
+                                borderRadius: BorderRadius.circular(16),
                                 border: Border.all(
                                   color: isSelected
-                                      ? AppColors.primaryGreen
+                                      ? Colors.white
                                       : Colors.transparent,
                                   width: 2.5,
                                 ),
@@ -192,8 +192,8 @@ class _HomeReasonScreenState extends State<HomeReasonScreen>
                               child: Row(
                                 children: [
                                   Container(
-                                    width: 44,
-                                    height: 44,
+                                    width: 38,
+                                    height: 38,
                                     decoration: BoxDecoration(
                                       shape: BoxShape.circle,
                                       color: isSelected
@@ -207,10 +207,10 @@ class _HomeReasonScreenState extends State<HomeReasonScreen>
                                       color: isSelected
                                           ? AppColors.primaryGreen
                                           : colors.textMuted,
-                                      size: 20,
+                                      size: 18,
                                     ),
                                   ),
-                                  const SizedBox(width: 16),
+                                  const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
                                       crossAxisAlignment:
@@ -220,7 +220,7 @@ class _HomeReasonScreenState extends State<HomeReasonScreen>
                                           reason["title"],
                                           style: TextStyle(
                                             fontFamily: 'Poppins',
-                                            fontSize: 15,
+                                            fontSize: 14,
                                             fontWeight: FontWeight.w700,
                                             color: colors.textPrimary,
                                           ),
@@ -230,7 +230,7 @@ class _HomeReasonScreenState extends State<HomeReasonScreen>
                                           reason["desc"],
                                           style: TextStyle(
                                             fontFamily: 'Poppins',
-                                            fontSize: 11,
+                                            fontSize: 10.5,
                                             color: colors.textMuted,
                                           ),
                                         ),

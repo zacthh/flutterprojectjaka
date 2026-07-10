@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:ppkd_b6/data/data_hiragana.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
 import 'package:ppkd_b6/layanan/layanan_progres.dart';
 import 'package:ppkd_b6/model/model_karakter.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
@@ -23,13 +21,7 @@ class _LayarHiraganaState extends State<LayarHiragana>
   // ─── State Data ────────────────────────────────────────────────────────────
   late TabController _tabController;
   int _unlockedLevels = 1;
-  final List<CharacterGroup> _groups =
-      HiraganaData.groups;
-
-  final GlobalKey _tabsKey = GlobalKey();
-  final GlobalKey _levelKey = GlobalKey();
-
-  bool _hasCheckedTutorial = false;
+  final List<CharacterGroup> _groups = HiraganaData.groups;
 
   @override
   void initState() {
@@ -54,102 +46,9 @@ class _LayarHiraganaState extends State<LayarHiragana>
     }
   }
 
-  Future<void> _checkTutorial() async {
-    final prefs = await SharedPreferences.getInstance();
-    final hasSeen = prefs.getBool('has_seen_hiragana_coachmark') ?? false;
-
-    if (!hasSeen && mounted) {
-      _showTutorial();
-      await prefs.setBool('has_seen_hiragana_coachmark', true);
-    }
-  }
-
-  void _showTutorial() {
-    TutorialCoachMark(
-      targets: [
-        TargetFocus(
-          identify: "tabs",
-          keyTarget: _tabsKey,
-          shape: ShapeLightFocus.RRect,
-          alignSkip: Alignment.bottomRight,
-          contents: [
-            TargetContent(
-              align: ContentAlign.bottom,
-              builder: (context, controller) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.t.tutorials.hiraganaTabsTitle,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 20,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      context.t.tutorials.hiraganaTabsDesc,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-        TargetFocus(
-          identify: "level",
-          keyTarget: _levelKey,
-          shape: ShapeLightFocus.RRect,
-          alignSkip: Alignment.bottomRight,
-          contents: [
-            TargetContent(
-              align: ContentAlign.bottom,
-              builder: (context, controller) {
-                return Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      context.t.tutorials.hiraganaLevelTitle,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        fontSize: 20,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      context.t.tutorials.hiraganaLevelDesc,
-                      style: const TextStyle(color: Colors.white),
-                    ),
-                  ],
-                );
-              },
-            ),
-          ],
-        ),
-      ],
-      colorShadow: AppColors.primaryGreen,
-      hideSkip: true,
-      textSkip: context.t.onboarding.skip.toUpperCase(),
-      paddingFocus: 10,
-      opacityShadow: 0.8,
-    ).show(context: context);
-  }
-
   // ─── UI Utama ──────────────────────────────────────────────────────────────
   @override
   Widget build(BuildContext context) {
-    if (!_hasCheckedTutorial) {
-      _hasCheckedTutorial = true;
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        if (mounted) _checkTutorial();
-      });
-    }
-
     return Scaffold(
       body: Container(
         width: double.infinity,
@@ -265,7 +164,6 @@ class _LayarHiraganaState extends State<LayarHiragana>
 
   Widget _buildTabBar() {
     return Container(
-      key: _tabsKey,
       height: 36,
       margin: EdgeInsets.symmetric(horizontal: 16, vertical: 4),
       child: TabBar(
@@ -295,7 +193,6 @@ class _LayarHiraganaState extends State<LayarHiragana>
   Widget _buildKontenLevel(CharacterGroup group, int levelIndex) {
     final colors = context.hiKata;
     return Container(
-      key: levelIndex == 0 ? _levelKey : null,
       margin: EdgeInsets.fromLTRB(16, 8, 16, 8),
       decoration: BoxDecoration(
         color: colors.cardBackground,

@@ -175,6 +175,21 @@ class ProfileProvider with ChangeNotifier {
     }
   }
 
+  Future<bool> updateName(String newName) async {
+    final userId = await ProgressService.getActiveUserId();
+    if (userId == null) return false;
+
+    await FirebaseDataService.instance.updateName(userId, newName);
+    userName = newName;
+    try {
+      await FirebaseAuth.instance.currentUser?.updateDisplayName(newName);
+    } catch (e) {
+      debugPrint('Error updating FirebaseAuth displayName: $e');
+    }
+    notifyListeners();
+    return true;
+  }
+
   Future<void> refresh() async {
     await loadProfileData();
   }

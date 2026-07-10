@@ -44,7 +44,7 @@ class _LayoutKartuHafalanState extends State<LayoutKartuHafalan> {
     final colors = context.hiKata;
 
     return Padding(
-      padding: EdgeInsets.all(20),
+      padding: EdgeInsets.all(12),
       child: Column(
         children: [
           Expanded(
@@ -85,7 +85,7 @@ class _LayoutKartuHafalanState extends State<LayoutKartuHafalan> {
                     ),
                   ],
                 ),
-                padding: EdgeInsets.all(24),
+                padding: EdgeInsets.all(16),
                 child: Column(
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
@@ -110,7 +110,7 @@ class _LayoutKartuHafalanState extends State<LayoutKartuHafalan> {
                       Text(
                         c.character,
                         style: TextStyle(
-                          fontSize: 90,
+                          fontSize: 70,
                           color: Colors.white,
                           fontWeight: FontWeight.bold,
                         ),
@@ -129,7 +129,7 @@ class _LayoutKartuHafalanState extends State<LayoutKartuHafalan> {
                         c.romaji.toUpperCase(),
                         style: TextStyle(
                           fontFamily: 'Poppins',
-                          fontSize: 48,
+                          fontSize: 38,
                           fontWeight: FontWeight.w800,
                           color: widget.accentColor,
                         ),
@@ -163,7 +163,7 @@ class _LayoutKartuHafalanState extends State<LayoutKartuHafalan> {
               ),
             ),
           ),
-          SizedBox(height: 20),
+          SizedBox(height: 12),
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [

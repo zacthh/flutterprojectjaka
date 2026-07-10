@@ -9,9 +9,8 @@ import 'package:provider/provider.dart';
 
 class HeroProfil extends StatefulWidget {
   final List<String> avatars;
-  final Key? avatarKey;
 
-  const HeroProfil({super.key, required this.avatars, this.avatarKey});
+  const HeroProfil({super.key, required this.avatars});
 
   @override
   State<HeroProfil> createState() => _HeroProfilState();
@@ -117,7 +116,85 @@ class _HeroProfilState extends State<HeroProfil> {
     );
   }
 
+  void _showEditNameDialog() {
+    final colors = context.hiKata;
+    final profileProvider = context.read<ProfileProvider>();
+    final controller = TextEditingController(text: profileProvider.userName);
 
+    showDialog(
+      context: context,
+      builder: (context) {
+        return AlertDialog(
+          backgroundColor: colors.cardBackground,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+          ),
+          title: Text(
+            'Edit Nama',
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              fontWeight: FontWeight.bold,
+              color: colors.textPrimary,
+            ),
+          ),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            style: TextStyle(
+              fontFamily: 'Poppins',
+              color: colors.textPrimary,
+            ),
+            decoration: InputDecoration(
+              hintText: 'Nama baru',
+              hintStyle: TextStyle(color: colors.textMuted),
+              enabledBorder: UnderlineInputBorder(
+                borderSide: BorderSide(color: colors.divider),
+              ),
+              focusedBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: Color(0xFF2E9E5B), width: 2),
+              ),
+            ),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: Text(
+                'Batal',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  color: colors.textMuted,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
+            TextButton(
+              onPressed: () async {
+                final newName = controller.text.trim();
+                if (newName.isNotEmpty) {
+                  final messenger = ScaffoldMessenger.of(context);
+                  Navigator.pop(context);
+                  final success = await profileProvider.updateName(newName);
+                  if (success) {
+                    messenger.showSnackBar(
+                      const SnackBar(content: Text('Nama berhasil diperbarui!')),
+                    );
+                  }
+                }
+              },
+              child: const Text(
+                'Simpan',
+                style: TextStyle(
+                  fontFamily: 'Poppins',
+                  color: Color(0xFF2E9E5B),
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -154,13 +231,17 @@ class _HeroProfilState extends State<HeroProfil> {
                   color: Colors.white,
                 ),
               ),
+              IconButton(
+                icon: const Icon(Icons.edit_rounded, color: Colors.white, size: 22),
+                tooltip: 'Edit Nama',
+                onPressed: _showEditNameDialog,
+              ),
             ],
           ),
           SizedBox(height: 16),
           Row(
             children: [
               GestureDetector(
-                key: widget.avatarKey,
                 onTap: _isUploading ? null : _showPickerBottomSheet,
                 child: Stack(
                   children: [

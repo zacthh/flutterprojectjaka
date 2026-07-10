@@ -7,8 +7,7 @@ import 'package:ppkd_b6/layanan/layanan_audio.dart';
 import 'package:ppkd_b6/gen/strings.g.dart';
 import 'package:ppkd_b6/layar/kuis/layar_hasil_kuis.dart';
 import 'package:ppkd_b6/tema/tema_aplikasi.dart';
-import 'package:shared_preferences/shared_preferences.dart';
-import 'package:tutorial_coach_mark/tutorial_coach_mark.dart';
+
 
 class VocabularyQuizScreen extends StatefulWidget {
   const VocabularyQuizScreen({super.key});
@@ -30,9 +29,6 @@ class _VocabularyQuizScreenState extends State<VocabularyQuizScreen>
   late Animation<double> _cardFade;
   late Animation<Offset> _cardSlide;
 
-  final GlobalKey _progressKey = GlobalKey();
-  final GlobalKey _questionKey = GlobalKey();
-
   @override
   void initState() {
     super.initState();
@@ -53,122 +49,6 @@ class _VocabularyQuizScreenState extends State<VocabularyQuizScreen>
 
     _cardAnim.forward();
     _stopwatch.start();
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      _checkAndShowTutorial();
-    });
-  }
-
-  Future<void> _checkAndShowTutorial() async {
-    final prefs = await SharedPreferences.getInstance();
-    final hasSeen = prefs.getBool('has_seen_quiz_coachmark') ?? false;
-
-    if (!hasSeen && mounted) {
-      // Delay so animations settle and RenderBox is correctly calculated
-      Future.delayed(const Duration(milliseconds: 500), () async {
-        if (mounted) {
-          _showTutorial();
-          await prefs.setBool('has_seen_quiz_coachmark', true);
-        }
-      });
-    }
-  }
-
-  void _showTutorial() {
-    TutorialCoachMark(
-      targets: _createTargets(),
-      colorShadow: Colors.black,
-      hideSkip: true,
-      textSkip: context.t.onboarding.skip.toUpperCase(),
-      paddingFocus: 10,
-      opacityShadow: 0.8,
-      onFinish: () {},
-      onSkip: () {
-        return true;
-      },
-    ).show(context: context);
-  }
-
-  List<TargetFocus> _createTargets() {
-    return [
-      TargetFocus(
-        identify: "progress_bar",
-        keyTarget: _progressKey,
-        alignSkip: Alignment.bottomRight,
-        shape: ShapeLightFocus.RRect,
-        radius: 10,
-        contents: [
-          TargetContent(
-            align: ContentAlign.bottom,
-            builder: (context, controller) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context.t.tutorials.quizProgressTitle,
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontFamily: 'Poppins',
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    context.t.tutorials.quizProgressDesc,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontFamily: 'Poppins',
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-      TargetFocus(
-        identify: "question_area",
-        keyTarget: _questionKey,
-        alignSkip: Alignment.bottomRight,
-        shape: ShapeLightFocus.RRect,
-        radius: 20,
-        contents: [
-          TargetContent(
-            align: ContentAlign.bottom,
-            builder: (context, controller) {
-              return Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    context
-                        .t
-                        .tutorials
-                        .quizLivesTitle, // We used quizLivesTitle as a fallback for the question area logic
-                    style: const TextStyle(
-                      fontWeight: FontWeight.bold,
-                      color: Colors.white,
-                      fontSize: 20,
-                      fontFamily: 'Poppins',
-                    ),
-                  ),
-                  const SizedBox(height: 10),
-                  Text(
-                    context.t.tutorials.quizLivesDesc,
-                    style: const TextStyle(
-                      color: Colors.white,
-                      fontFamily: 'Poppins',
-                    ),
-                  ),
-                ],
-              );
-            },
-          ),
-        ],
-      ),
-    ];
   }
 
   void _generateQuestions() {
@@ -289,7 +169,6 @@ class _VocabularyQuizScreenState extends State<VocabularyQuizScreen>
             onPressed: () => Navigator.pop(context),
           ),
           title: SizedBox(
-            key: _progressKey,
             height: 12,
             child: Center(
               child: ClipRRect(
@@ -323,18 +202,17 @@ class _VocabularyQuizScreenState extends State<VocabularyQuizScreen>
         ),
         body: SafeArea(
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 8),
             child: Column(
               children: [
-                const SizedBox(height: 20),
+                const SizedBox(height: 8),
                 FadeTransition(
                   opacity: _cardFade,
                   child: SlideTransition(
                     position: _cardSlide,
                     child: Container(
-                      key: _questionKey,
                       width: double.infinity,
-                      padding: const EdgeInsets.all(32),
+                      padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
                         color: isDark ? colors.cardBackground : Colors.white,
                         borderRadius: BorderRadius.circular(24),
@@ -362,11 +240,11 @@ class _VocabularyQuizScreenState extends State<VocabularyQuizScreen>
                             ),
                             textAlign: TextAlign.center,
                           ),
-                          const SizedBox(height: 20),
+                          const SizedBox(height: 12),
                           Text(
                             currentQ.questionText,
                             style: TextStyle(
-                              fontSize: 48,
+                              fontSize: 36,
                               fontWeight: FontWeight.bold,
                               color: colors.textPrimary,
                             ),
@@ -377,13 +255,13 @@ class _VocabularyQuizScreenState extends State<VocabularyQuizScreen>
                     ),
                   ),
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 16),
                 Expanded(
                   child: ListView.separated(
                     physics: const BouncingScrollPhysics(),
                     itemCount: currentQ.options.length,
                     separatorBuilder: (context, index) =>
-                        const SizedBox(height: 16),
+                        const SizedBox(height: 10),
                     itemBuilder: (context, index) {
                       final option = currentQ.options[index];
                       final isSelected = _selectedOption == index;
